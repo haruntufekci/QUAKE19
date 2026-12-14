@@ -46,8 +46,8 @@ def generate_demo(out_dir: Path | None = None) -> dict:
     t0 = UTCDateTime('2026-01-01T00:00:00Z')
     duration_s = 120.0
     stations = [
-        ('XX', 'SYN1', '00', 'BHZ', 20.0, 25.0, 38.0, 1901),
-        ('XX', 'SYN2', '00', 'HHZ', 50.0, 31.0, 49.0, 1902),
+        ('XX', 'SYN1', '00', 'BHZ', 20.0, 35.0, 48.0, 1901),
+        ('XX', 'SYN2', '00', 'HHZ', 50.0, 40.0, 58.0, 1902),
     ]
 
     records = []
