@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quake19"
+version = "0.1.0"
+description = "QUAKE19 — Open Seismic Science: open-source seismic observation, physical signal analysis, and reproducible research platform."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Harun Tüfekci" }
+]
+keywords = ["seismology", "seismic-observation", "seedlink", "fdsn", "obspy", "open-science"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.30.0",
+  "websockets>=12.0",
+  "obspy>=1.4.1",
+  "numpy>=1.26.0",
+  "scipy>=1.13.0",
+  "psutil>=6.0.0",
+  "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "httpx>=0.27.0",
+]
+e2e = [
+  "playwright>=1.45.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

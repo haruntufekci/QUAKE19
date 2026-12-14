@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "QUAKE19: Open Seismic Science"
+message: "If you use QUAKE19 in scientific research, software, or educational workflows, please cite it using the metadata below, and remember to cite the underlying seismic networks (GEOFON, EarthScope, KOERI) by their respective DOIs."
+type: software
+version: "0.1.0"
+date-released: "2026-12-14"
+license: Apache-2.0
+authors:
+  - family-names: "Tüfekci"
+    given-names: "Harun"
+    orcid: "https://orcid.org/0009-0001-9729-7861"
+    affiliation: "HT Technology (Independent Researcher)"
+keywords:
+  - seismology
+  - seismic-observation
+  - seedlink
+  - fdsn
+  - obspy
+  - signal-processing
+  - open-science
+  - reproducibility
+abstract: >-
+  QUAKE19 is an open-source, lightweight seismic observation, signal analysis,
+  and reproducible scientific research platform built with Python, FastAPI,
+  ObsPy, and MapLibre GL JS. It emphasizes strict data-provenance isolation,
+  response-epoch-checked physical calibration, real-time quality auditing, and
+  synchronized multi-station historical replay.

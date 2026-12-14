@@ -1,0 +1,111 @@
+{
+ "generated": "2026-12-05T21:20:57Z",
+ "sources": {
+  "pazarcik_20230206": [
+   {
+    "provider": "AFAD/Kandilli (arsiv)",
+    "note": "AFAD/Kandilli cozumleri research arsivinde aranacak",
+    "verified": false
+   }
+  ],
+  "elbistan_20230206": [
+   {
+    "provider": "AFAD/Kandilli (arsiv)",
+    "note": "AFAD/Kandilli cozumleri research arsivinde aranacak",
+    "verified": false
+   }
+  ],
+  "samos_20201030": [
+   {
+    "provider": "AFAD/Kandilli (arsiv)",
+    "note": "AFAD/Kandilli cozumleri research arsivinde aranacak",
+    "verified": false
+   }
+  ],
+  "elazig_20200124": [
+   {
+    "provider": "AFAD/Kandilli (arsiv)",
+    "note": "AFAD/Kandilli cozumleri research arsivinde aranacak",
+    "verified": false
+   }
+  ],
+  "iskilip_20261203": [
+   {
+    "provider": "AFAD/Kandilli (arsiv)",
+    "note": "Kandilli cozum koordinati research/ARGE_007: 40.8275N 34.3852E; buyukluk DOGRULANAMADI",
+    "verified": false
+   }
+  ]
+ },
+ "events": [
+  {
+   "id": "us6000jllz",
+   "utc": "2023-02-06T01:17:34.342",
+   "lat": 37.2256,
+   "lon": 37.0143,
+   "depth_km": 10.0,
+   "mag_type": "mww",
+   "magnitude": 7.8,
+   "place": "Pazarcik earthquake, Kahramanmaras earthquake sequence",
+   "provider": "USGS",
+   "revision": "us6000jllz",
+   "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000jllz",
+   "key": "pazarcik_20230206"
+  },
+  {
+   "id": "us6000jlqa",
+   "utc": "2023-02-06T10:24:48.811",
+   "lat": 38.0106,
+   "lon": 37.1962,
+   "depth_km": 7.432,
+   "mag_type": "mww",
+   "magnitude": 7.5,
+   "place": "Elbistan earthquake, Kahramanmaras earthquake sequence",
+   "provider": "USGS",
+   "revision": "us6000jlqa",
+   "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000jlqa",
+   "key": "elbistan_20230206"
+  },
+  {
+   "id": "us7000c7y0",
+   "utc": "2020-10-30T11:51:27.348",
+   "lat": 37.8973,
+   "lon": 26.7838,
+   "depth_km": 21.0,
+   "mag_type": "mww",
+   "magnitude": 7.0,
+   "place": "13 km NNE of Néon Karlovásion, Greece",
+   "provider": "USGS",
+   "revision": "us7000c7y0",
+   "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000c7y0",
+   "key": "samos_20201030"
+  },
+  {
+   "id": "us60007ewc",
+   "utc": "2020-01-24T17:55:14.147",
+   "lat": 38.4312,
+   "lon": 39.0609,
+   "depth_km": 10.0,
+   "mag_type": "mww",
+   "magnitude": 6.7,
+   "place": "13 km N of Do?anyol, Turkey",
+   "provider": "USGS",
+   "revision": "us60007ewc",
+   "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/us60007ewc",
+   "key": "elazig_20200124"
+  },
+  {
+   "id": "iskilip_20261203",
+   "key": "iskilip_20261203",
+   "utc": "2026-12-03 (saat doğrulanamadı)",
+   "lat": 40.8275,
+   "lon": 34.3852,
+   "depth_km": null,
+   "magnitude": null,
+   "mag_type": null,
+   "provider": "Kandilli (araştırma arşivi kaydı)",
+   "verified": false,
+   "note": "Canlı ölçüm değil; araştırma arşivi koordinatı. Büyüklük doğrulanamadı."
+  }
+ ]
+}

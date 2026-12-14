@@ -1,0 +1,52 @@
+QUAKE19 — Open Seismic Science
+Copyright 2026 Harun Tüfekci (ORCID: 0009-0001-9729-7861)
+Designed & Engineered by HT Technology
+
+This product includes original software developed for QUAKE19 and licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+"HT Technology" is the engineering and design signature of QUAKE19 and does
+not imply a registered corporate entity or ownership over any third-party
+seismic data, geographic boundaries, fonts, or libraries.
+
+LICENSE SCOPE NOTICE:
+The Apache-2.0 license applies ONLY to the original QUAKE19 source code,
+scripts, and documentation authored by QUAKE19 contributors. Third-party
+software dependencies, bundled static assets, and external seismic or
+meteorological data sources remain governed by their respective licenses
+and terms of use, summarized below and detailed in THIRD_PARTY_LICENSES.md
+and DATA_SOURCES.md.
+
+BUNDLED THIRD-PARTY STATIC ASSETS:
+1. MapLibre GL JS 5.6.2 (static/maplibre-gl.js, static/maplibre-gl.css)
+   Copyright (c) 2023, MapLibre contributors — BSD-3-Clause
+   Full license text: static/maplibre-LICENSE.txt
+
+2. Natural Earth 1:50m Country Boundaries (static/countries.geojson)
+   Made with Natural Earth (https://www.naturalearthdata.com/) — Public Domain
+
+3. geoBoundaries Administrative Boundaries for Türkiye
+   (static/turkiye_il.geojson [ADM1], static/turkiye_ilce.geojson [ADM2])
+   Source: geoBoundaries (https://www.geoboundaries.org/)
+   Citation: Runfola, D. et al. (2020) geoBoundaries: A global database of
+   political administrative boundaries. PLoS ONE 15(4): e0231866.
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+4. Open Sans PBF Font Glyphs (static/fonts/Open Sans Regular, Semibold)
+   Original typeface: Open Sans by Steve Matteson (Apache-2.0 / OFL-1.1)
+
+KEY RUNTIME DEPENDENCY NOTICE:
+- ObsPy (https://github.com/obspy/obspy) is licensed under the GNU Lesser
+  General Public License v3.0 (LGPL-3.0). QUAKE19 imports ObsPy as an
+  unmodified external library dependency.
+
+EXTERNAL DATA PROVIDERS (NOT REDISTRIBUTED IN THIS REPOSITORY):
+- GEOFON Seismic Network (GE), GFZ Potsdam — DOI: 10.14470/TR560404
+- EarthScope / IRIS Global Seismograph Network (IU) — DOI: 10.7914/SN/IU (CC BY 4.0)
+- Boğaziçi University KOERI Regional Seismic Network (KO) — DOI: 10.7914/SN/KO
+  (Academic/research access; commercial use prohibited without written
+  permission from Boğaziçi University Rectorate)
+- USGS Earthquake Hazards Program & EMSC FDSN Event Web Services
+- AFAD Earthquake Catalog API (deprem.afad.gov.tr)
+- Open-Meteo API (optional weather context; free tier is CC BY 4.0
+  non-commercial use only; disable with QUAKE19_ENABLE_WEATHER=0)

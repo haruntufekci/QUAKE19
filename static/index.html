@@ -1,0 +1,1009 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QUAKE19 · SİSMİK RADAR 360°</title><link rel="stylesheet" href="/maplibre-gl.css"><style>:root{--bg:#060d15;--panel:#0b1622;--panel2:#0f1e2e;--line:#1a2e42;--txt:#dbe7f2;--dim:#7d95ab;--live:#3ddc84;--warn:#ffb020;--err:#ff5252;--acc:#4fd1c5;--replay:#b388ff}
+*{box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 50% -100px,#0d2133 0%,var(--bg) 60%);color:var(--txt);font:13px/1.45 'Segoe UI',system-ui;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#1f3a52;border-radius:3px}
+header{display:flex;align-items:center;gap:14px;padding:7px 14px;background:linear-gradient(180deg,#0c1a28,#0a1520);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.brand svg{display:block}
+header .logo{font-weight:800;font-size:17px;letter-spacing:2px;color:var(--txt)}
+header .logo b{color:var(--acc)}
+header .sub{font-size:11px;color:var(--dim);letter-spacing:.4px}
+.badge{padding:2px 10px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.5px;background:#132a40;border:1px solid #1f3a52}
+.badge.LIVE,.badge.CONNECTED{background:#0c2a1a;color:var(--live);border-color:#1c4a30}
+.badge.DELAYED{background:#2e2410;color:var(--warn);border-color:#4a3a18}
+.badge.STALE,.badge.DISCONNECTED,.badge.RECONNECTING,.badge.ERROR,.badge.NO_DATA{background:#301212;color:var(--err);border-color:#4a2020}
+.badge.METADATA_ONLY,.badge.CONNECTING{background:#152536;color:var(--dim)}
+.badge.CALIBRATION_UNAVAILABLE{background:#241735;color:#c9a0f5;border-color:#3a2a52}
+.badge.REPLAY{background:#241735;color:var(--replay)}
+#main{display:grid;grid-template-columns:250px 1fr 292px;flex:1;min-height:0}
+aside{overflow-y:auto;min-height:0}
+#left{background:var(--panel);border-right:1px solid var(--line);padding:8px}
+#right{background:var(--panel);border-left:1px solid var(--line);padding:8px}
+#center{position:relative;min-width:0;min-height:0;overflow:hidden;background:#10253b}
+#map{position:absolute;inset:0}
+#mapStatus{position:absolute;top:52px;left:50%;transform:translateX(-50%);max-width:calc(100% - 100px);padding:6px 10px;border-radius:4px;background:#13263a;color:var(--txt);z-index:5}
+#center canvas#pulseCanvas,#center canvas#ledCanvas{width:100%;height:100%}
+#bottom{height:272px;background:var(--panel2);border-top:1px solid var(--line);display:flex;flex-direction:column}
+#bottom .tabs{display:flex;gap:2px;padding:5px 10px 0;align-items:center}
+#bottom .tabs button{background:#13263a;border:1px solid var(--line);border-bottom:none;color:var(--dim);padding:4px 13px;border-radius:5px 5px 0 0;cursor:pointer;font-size:11px;letter-spacing:.4px}
+#bottom .tabs button.on{background:var(--panel2);color:var(--acc);font-weight:600}
+#bottom .content{flex:1;position:relative;padding:5px 10px 8px;min-height:0;overflow-y:auto}
+h3{margin:10px 0 5px;font-size:10px;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+h3 .tog{cursor:pointer;color:var(--dim);font-size:12px;padding:0 4px}
+.station{padding:5px 8px;border-radius:4px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;border-left:3px solid #2a4358;background:#0d1a28}
+.station:hover{background:var(--panel2)}
+.station.sel{border-color:#2c5273;border-left-color:var(--acc);background:#102436}
+.station .nm{font-weight:600;font-size:12px}.station .st{float:right;font-size:10px}
+.kv{display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;border-bottom:1px dotted #16293c;gap:8px}
+.kv b{color:var(--dim);font-weight:400;white-space:nowrap}.kv span{text-align:right;overflow:hidden;text-overflow:ellipsis}
+.chrow{display:flex;justify-content:space-between;padding:3px 6px;border-radius:3px;cursor:pointer;font-size:11.5px}
+.chrow:hover{background:var(--panel2)}.chrow.sel{background:#132a40;outline:1px solid #2c5273}
+select,button,input{background:#13263a;color:var(--txt);border:1px solid #24506e;border-radius:4px;padding:3px 8px;font-size:11.5px}
+button{cursor:pointer}button:hover{filter:brightness(1.25)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.modes button{text-align:left;font-size:10.5px;padding:4px 6px}
+.modes button.on{background:#123f48;border-color:var(--acc);color:var(--acc);font-weight:600}
+#seis{width:100%;height:150px;background:#081220;border-radius:4px}
+#spec{width:100%;height:150px;background:#081220;border-radius:4px}
+.legend{position:absolute;bottom:38px;right:10px;max-height:calc(100% - 90px);overflow:hidden;background:rgba(8,18,32,.92);border:1px solid var(--line);padding:7px 10px;border-radius:6px;font-size:12px;color:#a8bfd3;pointer-events:none;z-index:5;max-width:230px}
+.wavegrid{display:grid;gap:3px}
+.wavegrid .comp{display:flex;flex-direction:column;position:relative}
+.wavegrid .comp canvas{width:100%;height:78px;background:#081220;border-radius:3px}
+.wavegrid .comp label{font-size:12px;color:#a8bfd3;padding:1px 4px;letter-spacing:.4px}
+.note{font-size:10.5px;color:var(--dim);margin-top:3px}
+.warnbar{background:#3a1212;color:#ffb4b4;padding:4px 12px;font-size:11.5px;font-weight:600;display:none;border-bottom:1px solid #4a2020}
+#replayCtl{display:none;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0}
+.map-actions{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:6px}
+.map-actions button{background:rgba(8,18,32,.92)}
+.mapBtn{background:rgba(8,18,32,.92)}
+.utc{font-variant-numeric:tabular-nums}
+.smalldot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+#pulseCanvas{position:absolute;inset:0;pointer-events:none;z-index:4}
+#ledCanvas{position:absolute;inset:0;pointer-events:none;z-index:3}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a1d0c;color:#ffd9a8;border:1px solid #6a4a1e;padding:8px 18px;border-radius:6px;font-weight:600;display:none;z-index:50}
+#demoBar{position:fixed;top:0;left:0;right:0;background:#5c1613;color:#ffd9a8;padding:5px 12px;font-weight:700;text-align:center;display:none;z-index:60;font-size:12px}
+#soundBtn{font-weight:600;margin-left:auto}
+#demoBtn{font-weight:700;color:#ffb020;border-color:#5a3f1a}
+.collapsed{display:none!important}
+/* harita bilgi kutusu (popup): koyu tema, beyaz yazi */
+.maplibregl-popup-content{background:#0b1622!important;color:#e3ebf5!important;border:1px solid #1a2e42;border-radius:6px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.55);font:12px/1.45 'Segoe UI',system-ui}
+.maplibregl-popup-content b{color:#fff}
+.maplibregl-popup-content small{color:#9fb8cf}
+.maplibregl-popup-tip{border-top-color:#0b1622!important;border-bottom-color:#0b1622!important;border-left-color:#0b1622!important;border-right-color:#0b1622!important}
+.maplibregl-popup-close-button{color:#e3ebf5!important;font-size:16px;padding:2px 7px;background:transparent!important}
+.maplibregl-popup-close-button:hover{color:#fff!important;background:#13263a!important}
+/* kucuk pencere duyarli duzen: harita alani korunur */
+@media (max-width:1250px){#main{grid-template-columns:220px 1fr 256px}}
+@media (max-width:1050px){
+ #main{grid-template-columns:200px 1fr 236px}
+ .legend{font-size:11px;max-width:180px;padding:5px 7px;line-height:1.35}
+ #bottom{height:230px}
+}
+@media (max-width:900px){
+ #main{grid-template-columns:176px 1fr 0px}
+ #right{display:none}
+ .legend{max-width:165px;font-size:11px}
+ #bottom{height:200px}
+}
+#credits{display:flex;align-items:center;gap:12px;padding:4px 12px;background:var(--panel)}
+#credits .source-credit{flex:1;min-width:0}
+.ht-signature{flex:none;text-align:right;line-height:1.22;font-size:11px;color:var(--dim)}
+.ht-signature strong{display:block;color:var(--acc);font-size:13px;letter-spacing:1.1px}
+#aboutDialog{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:20px;max-width:min(460px,92vw)}
+#aboutDialog::backdrop{background:rgba(6,13,21,.72)}
+#aboutDialog a{color:var(--acc)}
+#aboutDialog h2{color:var(--acc);margin-top:0}
+#aboutDialog form{text-align:right}
+@media(max-width:680px){#credits{flex-wrap:wrap;justify-content:flex-end}#credits .source-credit{flex-basis:100%}}
+</style>
+<header>
+<span class="brand"><svg width="27" height="27" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0a141f" stroke="#4fd1c5" stroke-width="1.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="#4fd1c5" stroke-width="1" opacity=".45"/><polyline points="4,16 9,16 11,10 14,22 17,7 20,20 22,16 28,16" fill="none" stroke="#4fd1c5" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="logo">QUAKE<b>19</b></span></span><span class="sub">TÜRKİYE SİSMİK RADAR 360° ∞</span>
+<span class="badge" id="connBadge">BEKLENİYOR</span>
+<span class="sub" id="srcInfo">—</span>
+<span class="sub utc" id="clock">—</span>
+<span class="sub" id="sysInfo">—</span>
+<span class="sub" id="lastData">—</span>
+<span class="sub" id="weatherInfo" title="Hava durumu bağlam bilgisidir; sismik ölçüm değildir">—</span>
+<div class="header-actions">
+<button id="demoBtn" title="20 sn'lik demo gosterim (gercek kayit degil)">DEMO</button>
+<button id="alertBtn" title="Yerel sismik hareket algilamasinda sesli/gorsel bildirimi ac/kapat (bilgi amacli; tahmin degil)">⚡ ANLIK UYARI: KAPALI</button>
+<button id="alarmTestBtn" title="Alarm sesini dene: 2 x 3 sn">ALARM DENE</button>
+<button id="soundBtn" title="Sismik hareket algilandiginda sesli uyari">🔇 SES KAPALI</button>
+<button id="powerBtn" title="QUAKE19 uygulamasini ve tum baglantilarini kapat">⏻ Kapat</button>
+<button type="button" onclick="document.getElementById('aboutDialog').showModal()">Hakkında</button>
+</div>
+</header>
+<div class="warnbar" id="warnbar"></div>
+<div id="main">
+<aside id="left">
+<h3>Veri Kaynağı</h3>
+<div id="sourceRows" style="cursor:pointer" title="Veri merkezleri detayını incele">
+<div class="kv"><b>Sağlayıcı</b><span>GEOFON (GE)</span></div>
+<div class="kv"><b>Protokol</b><span>SeedLink · FDSN</span></div>
+<div class="kv"><b>Kayıt</b><span>SDS miniSEED</span></div>
+</div>
+<h3>İstasyonlar</h3><div id="stList"></div>
+<h3>Ulusal Envanter</h3><div id="invStats" class="note">yükleniyor…</div>
+<h3>Görüntüleme Modu</h3>
+<div class="modes" id="modes">
+<button data-m="RAW" class="on">LIVE RAW</button><button data-m="PHYS">LIVE PHYSICAL</button>
+<button data-m="NORM">LIVE NORMALIZED</button><button data-m="HEALTH">STATION HEALTH</button>
+<button data-m="DELAY">GECİKME KATMANI</button><button data-m="QUALITY">KALİTE KATMANI</button>
+<button data-m="SIGN">İŞARETLİ DÜŞEY</button>
+</div>
+<h3>Zaman Penceresi</h3>
+<select id="winSel"><option value="30">30 saniye</option><option value="60" selected>1 dakika</option><option value="120">2 dakika</option><option value="300">5 dakika</option><option value="600">10 dakika</option></select>
+<div class="note">Bellek arabelleği 10 dakikadır; daha eski veri arşivden replay ile izlenir.</div>
+</aside>
+<section id="center">
+<div id="map"></div>
+<div id="mapStatus" role="status">Harita yükleniyor…</div>
+<canvas id="ledCanvas"></canvas>
+<canvas id="pulseCanvas"></canvas>
+<div class="map-actions">
+<button id="turkeyBtn">Türkiye</button>
+<button id="corumBtn">Çorum</button>
+<button id="fsBtn">⛶ Tam Ekran</button>
+</div>
+<div class="legend" id="mapLegend"></div>
+</section>
+<aside id="right"><div id="chDetail"><h3>İstasyon Detayı</h3><div class="note">Haritadan veya soldan bir istasyon seçin.</div></div><div id="health"></div></aside>
+</div>
+<div id="bottom">
+<div class="tabs"><button id="tabSeis" class="on">SİSMOGRAM</button><button id="tabMulti">ÇOKLU / KAYNAK KARŞILAŞTIRMA</button><button id="tabSpec">SPEKTROGRAM</button><button id="tabReplay">REPLAY / ARŞİV</button><span style="flex:1"></span><span class="note" id="seisNote" style="align-self:center"></span></div>
+<div class="content">
+<div id="paneSeis" class="wavegrid"></div>
+<div id="eqList" class="note"></div>
+<div id="paneMulti" class="wavegrid" style="display:none"></div>
+<div id="paneSpec" style="display:none"><canvas id="spec" width="1000" height="150"></canvas><div class="note" id="specNote"></div></div>
+<div id="paneReplay" style="display:none">
+<div id="replayCtl">
+<input type="datetime-local" id="repStart" step="1"><input type="datetime-local" id="repEnd" step="1">
+<select id="repSpeed"><option>0.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option><option>30</option></select>
+<button id="repGo">OYNAT</button><button id="repStop">DURDUR</button><span class="badge REPLAY" id="repState" style="display:none">REPLAY</span>
+</div>
+<canvas id="repWave" width="1000" height="150" style="width:100%;height:150px;background:#0a1622;border-radius:6px"></canvas>
+<div class="note" id="repNote">Replay yalnızca arşivdeki GERÇEK kayıtları oynatır; veri olmayan aralıklar boş gösterilir. Replay saati canlı saatten bağımsızdır.</div>
+<div style="border-top:1px solid #1c3247;margin-top:8px;padding-top:6px">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+<select id="histEvent" style="max-width:320px"></select>
+<select id="histSpeed"><option>0.5</option><option selected>5</option><option>10</option><option>30</option><option>60</option></select>
+<button id="histGo">TARİHSEL OYNAT</button><button id="histStop">DURDUR</button>
+<span class="badge REPLAY" id="histState" style="display:none">REPLAY</span>
+</div>
+<div class="note" id="histInfo">Tarihsel olay sicili yükleniyor…</div>
+<div id="histWaves" style="display:grid;gap:3px;margin-top:4px"></div>
+</div>
+</div>
+</div></div>
+</div>
+<footer id="credits"><div class="note source-credit">Kaynak: GEOFON GE ağı · Ham veri gerçek ölçümdür · Fiziksel değerler StationXML response ile kalibre edilir · Bu sistem resmî deprem erken uyarı sistemi değildir · Natural Earth (public domain) ülke sınırları · İl/ilçe sınırları: geoBoundaries (CC-BY 4.0)</div>
+<div class="ht-signature"><span>Designed &amp; Engineered by</span><strong>HT TECHNOLOGY</strong><span>Harun Tüfekci · © 2026</span></div>
+</footer>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+<h2 id="aboutTitle">QUAKE19 · Hakkında</h2>
+<p>Designed &amp; Engineered by <strong>HT Technology</strong></p>
+<p>Kurucu ve bağımsız araştırmacı: <strong>Harun Tüfekci</strong><br>ORCID: <a href="https://orcid.org/0009-0001-9729-7861" target="_blank" rel="noopener noreferrer">0009-0001-9729-7861</a></p>
+<p>© 2026 Harun Tüfekci · HT Technology tasarım ve mühendislik imzasıdır. Üçüncü taraf veri, yazılım ve harita kaynaklarının hakları ve lisansları kendi sağlayıcılarına aittir.</p>
+<form method="dialog"><button>Kapat</button></form>
+</dialog>
+<div id="toast"></div>
+<div id="demoBar"></div>
+<div id="sourceModal" style="display:none;position:fixed;inset:0;background:rgba(3,8,14,.72);z-index:80;align-items:center;justify-content:center">
+<div style="background:#0b1622;border:1px solid #1a2e42;border-radius:10px;max-width:820px;width:92%;max-height:80vh;overflow-y:auto;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<b style="font-size:15px;color:#e3ebf5">Veri Merkezleri ve Kaynaklar</b>
+<button id="sourceClose" style="font-size:14px">✕ Kapat</button></div>
+<div id="sourceBody" class="note">Yükleniyor…</div>
+</div></div>
+<script src="/maplibre-gl.js"></script><script>
+let S={mode:'RAW',station:null,channels:{},stations:{},snap:null,selectedNSLC:null,repWS:null,specTimer:null};
+const $=s=>document.querySelector(s);
+// ---------- Corum hava durumu (baglam bilgisi; sismik olcum degil) ----------
+async function loadWeather(){
+ const el=$('#weatherInfo');if(!el)return;
+ try{const r=await fetch('/api/weather');const d=await r.json();
+  if(d.error||d.temperature_c==null){el.textContent='Çorum hava: veri yok (uygulama yeniden başlatılmalı olabilir)';return}
+  el.textContent=`Çorum ${d.temperature_c}°C · ${d.condition} · nem %${d.humidity_pct} · rüzgar ${d.wind_kmh} km/s · ${d.source}`;
+  el.title=(d.note||'')+' · '+d.utc;
+ }catch(e){el.textContent='Çorum hava: alınamadı'}}
+setTimeout(loadWeather,4000);setInterval(loadWeather,600000);
+// ---------- Veri merkezleri inceleme penceresi ----------
+async function openSourceModal(){
+ const modal=$('#sourceModal'),body=$('#sourceBody');
+ modal.style.display='flex';
+ body.innerHTML='Yükleniyor…';
+ try{
+  const r=await fetch('/api/inventory');const d=r.ok?await r.json():{networks:{}};
+  const nets=d.networks||{};
+  const extra=[
+   {key:'GEOFON SeedLink',provider:'GEOFON (GFZ)',access:'CANLI SeedLink geofon.gfz.de:18000',url:'https://geofon.gfz.de/waveform/seedlink.php',note:'GE canlı akış (ARPR, APE, KARP, THERA)'},
+   {key:'EarthScope',provider:'EarthScope (IU)',access:'CANLI WebSocket wss://rtserve.earthscope.org/seedlink',url:'https://service.earthscope.org/',note:'IU.ANTO Ankara; TCP 18000 bu ağdan engelli'},
+   {key:'Kandilli EIDA',provider:'KOERI/Kandilli',access:'ARŞİV FDSN dataselect (~8 dk gecikme); canlı SeedLink YOK (ArcLink :18001)',url:'https://eida.koeri.boun.edu.tr/',note:'KO.CORM, KO.OSMA gecikmeli akış'},
+   {key:'GeoShake',provider:'GeoShake (GW)',access:'KISMİ SeedLink seedlink.geoshake.org:18000',url:'https://api.geoshake.org/fdsnws/station/1/',note:'Kalibrasyonsuz MEMS; ham counts'},
+   {key:'ORFEUS',provider:'EIDA ORFEUS',access:'DOĞRULANMADI (HELLO OK, abonelik başarısız)',url:'https://www.orfeus-eu.org/data/eida/webservices/',note:'Stream listesi yayınlanmadı'},
+   {key:'BGR',provider:'BGR EIDA',access:'DOĞRULANMADI (HELLO OK, abonelik başarısız)',url:'https://eida.bgr.de/',note:''},
+  ];
+  let h='<table style="width:100%;border-collapse:collapse;font-size:11.5px"><tr style="color:#8fa7bd;text-align:left"><th style="padding:3px 6px">Ağ / Kaynak</th><th>Sağlayıcı</th><th>Erişim durumu</th><th>İstasyon</th></tr>';
+  for(const k in nets){const n=nets[k];
+   h+=`<tr style="border-top:1px solid #16293c"><td style="padding:3px 6px"><b>${k}</b></td><td>${n.provider||'—'}</td>
+   <td>${n.live_access||n.status||'metadata'}</td><td>${n.active_stations??'—'}</td></tr>`}
+  for(const x of extra){
+   h+=`<tr style="border-top:1px solid #16293c"><td style="padding:3px 6px"><b>${x.key}</b></td><td>${x.provider}</td><td>${x.access}</td><td>${x.note||''}</td></tr>`}
+  h+='</table><div style="margin-top:10px;color:#8fa7bd">Kaynak URL: ';
+  const urls=Object.values(nets).map(n=>n.source_url).filter(Boolean);
+  h+=urls.map(u=>`<a href="${u}" target="_blank" style="color:#4fd1c5">${u.replace('https://','')}</a>`).join(' · ');
+  h+='</div><div style="margin-top:6px;color:#8fa7bd">Not: metadata kaydı canlı erişim kanıtı değildir; her ağın lisansı ayrıdır ve veriler yalnız yerel bilimsel okuma içindir.</div>';
+  body.innerHTML=h;
+ }catch(e){body.textContent='Kaynak bilgisi alınamadı: '+e}
+}
+$('#sourceRows').onclick=openSourceModal;
+$('#sourceClose').onclick=()=>{$('#sourceModal').style.display='none'};
+$('#sourceModal').onclick=e=>{if(e.target===$('#sourceModal'))$('#sourceModal').style.display='none'};
+const mapStatus=$('#mapStatus');
+function showMapStatus(message){mapStatus.textContent=message;mapStatus.hidden=!message}
+let map=null;
+try{
+map=new maplibregl.Map({container:'map',attributionControl:false,renderWorldCopies:false,trackResize:false,style:{version:8,glyphs:'/fonts/{fontstack}/{range}.pbf',sources:{countries:{type:'geojson',data:'/countries.geojson'},inventory:{type:'geojson',data:{type:'FeatureCollection',features:[]}},stations:{type:'geojson',data:{type:'FeatureCollection',features:[]}},quakes:{type:'geojson',data:{type:'FeatureCollection',features:[]}},iller:{type:'geojson',data:'/turkiye_il.geojson'},ilceler:{type:'geojson',data:'/turkiye_ilce.geojson'}},layers:[
+{id:'background',type:'background',paint:{'background-color':'#10253b'}},
+{id:'land',type:'fill',source:'countries',paint:{'fill-color':'#2b4157'}},
+{id:'border',type:'line',source:'countries',paint:{'line-color':'#70899d','line-width':0.8}},
+{id:'il-sinir',type:'line',source:'iller',paint:{'line-color':'#7fa8c9','line-width':1.1,'line-opacity':0.85}},
+{id:'ilce-sinir',type:'line',source:'ilceler',minzoom:7,paint:{'line-color':'#4d6b85','line-width':0.5,'line-opacity':0.8}},
+{id:'quakes',type:'circle',source:'quakes',paint:{'circle-color':'#ff5252','circle-radius':['get','r'],'circle-opacity':0.8,'circle-stroke-color':'#ffb4b4','circle-stroke-width':0.6}},
+{id:'corum-il-sinir',type:'line',source:'iller',filter:['==',['get','shapeISO'],'TR-19'],layout:{'line-join':'round'},paint:{'line-color':'#37d67a','line-width':2}},
+{id:'inventory',type:'circle',source:'inventory',paint:{'circle-color':['get','color'],'circle-radius':['get','r'],'circle-opacity':0.75,'circle-stroke-width':0}},
+{id:'stations',type:'circle',source:'stations',paint:{'circle-color':['get','color'],'circle-radius':['get','r'],'circle-stroke-color':'#e3ebf5','circle-stroke-width':1}},
+{id:'il-etiket',type:'symbol',source:'iller',minzoom:5.2,layout:{'text-field':['get','shapeName'],'text-size':12,'text-font':['Open Sans Semibold']},paint:{'text-color':'#d6e6f5','text-halo-color':'#0a141f','text-halo-width':1.2}},
+{id:'ilce-etiket',type:'symbol',source:'ilceler',minzoom:8.5,layout:{'text-field':['get','shapeName'],'text-size':10,'text-font':['Open Sans Semibold']},paint:{'text-color':'#9db4c9','text-halo-color':'#0a141f','text-halo-width':1}}
+]},center:[35,39.2],zoom:5.3});
+}catch(error){console.error('Harita başlatılamadı',error);showMapStatus('Harita başlatılamadı. WebGL kullanılamıyor veya harita bileşeni yüklenemedi.')}
+map?.addControl(new maplibregl.NavigationControl(),'top-left');
+map?.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');
+let mapSourceFailed=false;
+map?.on('error',e=>{
+ const message=e.error?.message||e.message||'Bilinmeyen hata';
+ console.error('Harita hatası',e.sourceId||'',message);
+ if(e.sourceId==='countries'){mapSourceFailed=true;showMapStatus('Ülke sınırları yüklenemedi.')}
+});
+map?.on('webglcontextlost',()=>showMapStatus('Harita görüntüsü kesildi. Grafik bağlantısı bekleniyor…'));
+map?.on('webglcontextrestored',()=>showMapStatus(mapSourceFailed?'Ülke sınırları yüklenemedi.':''));
+map?.on('click','stations',e=>{const p=e.features[0].properties;selectStation(p.sid);
+ const s=S.stations[p.sid];if(!s)return;
+ const chs=s.channels.map(n=>S.channels[n]).filter(c=>c&&c.has_data);
+ const latest=chs.map(c=>c.last_end_utc).filter(Boolean).sort().pop();
+ const delayed=chs.some(c=>c.feed==='DELAYED_ARCHIVE');
+ const age=chs.map(c=>c.age_seconds).filter(x=>x!=null).sort((a,b)=>a-b)[0];
+ let tsi='';
+ if(latest){const t=new Date(latest.endsWith('Z')?latest:latest+'Z');
+  if(!isNaN(t))tsi=new Date(t.getTime()+3*3600000).toISOString().slice(0,19).replace('T',' ')+' TSİ'}
+ showPopup(e.lngLat,
+  `<b>${p.sid}</b> · ${trStatus(s.worst)}<br>`+
+  (latest?`Son veri: <b>${tsi}</b>${age!=null?` (${fmtAge(age)} önce)`:''}<br>`:'Son veri: yok<br>')+
+  (delayed?'<small>Gecikmeli arşiv akışı (canlı değil)</small><br>':'')+
+  `<small>${chs.length} kanal verili · ayrıntı sağ panelde</small>`);
+});
+let activePopup=null;
+function showPopup(lngLat,html){
+ if(activePopup){try{activePopup.remove()}catch(_){ } activePopup=null}
+ activePopup=new maplibregl.Popup().setLngLat(lngLat).setHTML(html).addTo(map);
+}
+map?.on('click','inventory',e=>{const p=e.features[0].properties;
+ showPopup(e.lngLat,`<b>${p.sid}</b><br>${p.provider}<br>durum: ${p.live}<br>arşiv: ${p.archive}<br><small>metadata doğrulanmış; canlı erişim kanıtı ayrıdır</small>`)});
+map?.on('click','quakes',e=>{const p=e.features[0].properties;
+ showPopup(e.lngLat,`<b>M${p.mag}</b> ${p.place}<br><small>${p.time} · ${p.depth} km derinlik · kaynak: ${p.source}</small>`)});
+let trBounds=null,showingTurkey=true;
+function fitTurkey(){
+ if(!trBounds||!map)return;
+ const {clientWidth:width,clientHeight:height}=$('#map');
+ if(width<80||height<55)return;
+ const legend=$('#mapLegend');
+ const padding=width<=520
+  ?{top:Math.min(48,Math.floor(height*0.25)),bottom:Math.min(legend.offsetHeight+44,Math.floor(height*0.40)),left:14,right:14}
+  :{top:18,bottom:18,left:42,right:Math.max(legend.offsetWidth,$('.map-actions').offsetWidth)+20};
+ const camera=map.cameraForBounds(trBounds,{padding});
+ if(camera)map.jumpTo(camera);
+}
+$('#turkeyBtn').onclick=()=>{showingTurkey=true;fitTurkey()};
+$('#corumBtn').onclick=()=>{showingTurkey=false;map?.flyTo({center:[34.93675,40.54596],zoom:8})};
+$('#fsBtn').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await $('#center').requestFullscreen();
+ }catch(error){toast('Tam ekran açılamadı: '+error.message)}
+};
+// panel daraltma: h3 basligina tiklayinca sonraki bolum katlanir
+document.querySelectorAll('aside h3').forEach(h=>{
+ h.insertAdjacentHTML('beforeend','<span class="tog">▾</span>');
+ h.onclick=()=>{let el=h.nextElementSibling;let hidden=false;
+  while(el&&el.tagName!=='H3'){el.classList.toggle('collapsed');hidden=el.classList.contains('collapsed');el=el.nextElementSibling}
+  h.querySelector('.tog').textContent=hidden?'▸':'▾'}});
+map?.on('movestart',event=>{if(event.originalEvent)showingTurkey=false});
+function statusColor(st){return({LIVE:'#37d67a',DELAYED:'#f5b942',STALE:'#ef5350',DISCONNECTED:'#ef5350',RECONNECTING:'#f5b942',CALIBRATION_UNAVAILABLE:'#b98ce0',METADATA_ONLY:'#5b7186',UNKNOWN:'#5b7186'})[st]||'#5b7186'}
+// Durum kodlari API'de makine-okunur Ingilizce kalir; arayuzde Turkce gosterilir.
+const STATUS_TR={LIVE:'CANLI',DELAYED:'GECİKMELİ',STALE:'ESKİ VERİ',DISCONNECTED:'BAĞLANTI YOK',RECONNECTING:'YENİDEN BAĞLANIYOR',CONNECTING:'BAĞLANIYOR',CONNECTED:'BAĞLI',DEGRADED:'KALİTE DÜŞÜK',CALIBRATION_UNAVAILABLE:'KALİBRASYON YOK',METADATA_ONLY:'SADECE METADATA',UNKNOWN:'BİLİNMİYOR',REPLAY:'TEKRAR OYNATIM',PAUSED:'DURAKLATILDI',RUNNING:'ÇALIŞIYOR',COMPLETED:'TAMAMLANDI',STOPPED:'DURDURULDU',NO_DATA:'VERİ YOK',ERROR:'HATA',PENDING:'BEKLİYOR'};
+function trStatus(st){return STATUS_TR[st]||st||'—'}
+// ---------- sesli uyari (Web Audio; tarayici politigi nedeniyle kullanici acmali) ----------
+let audioCtx=null,soundOn=localStorage.getItem('q19sound')==='1';
+const soundBtn=$('#soundBtn');
+function updSoundBtn(){soundBtn.textContent=soundOn?'🔊 SES AÇIK':'🔇 SES KAPALI'}
+soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem('q19sound',soundOn?'1':'0');
+ if(soundOn)ensureAudio();
+ updSoundBtn();
+ if(soundOn){ping(2);toast('SES TESTİ — bu ses, gerçek sismik hareket algılandığında çalar (bu bir hareket kaydı değildir)')}};
+updSoundBtn();
+$('#alarmTestBtn').onclick=alarmTest;
+$('#powerBtn').onclick=async()=>{ if(!confirm('QUAKE19 tamamen kapatılsın mı? (tüm bağlantılar ve veri toplama durur)'))return;
+ try{const r=await fetch('/api/shutdown',{method:'POST'});const d=await r.json();
+  if(d.shutting_down)toast('QUAKE19 kapatıldı. Bu sekmeyi kapatabilirsiniz.');
+  else toast('Kapatma: '+(d.detail||'yanıt yok'))}catch(e){toast('Kapatma isteği gönderilemedi: '+e)}};
+function ensureAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state!=='running')audioCtx.resume();return audioCtx}
+function ping(strength){if(!soundOn||!audioCtx)return;
+ // sonar tarzi uc tonlu yumusak uyari: 1046 -> 784 -> 523 Hz (triangle)
+ const t0=audioCtx.currentTime;
+ const vol=Math.min(0.35,0.12+Math.min(3,strength)*0.06);
+ [[1046,0.00,0.16],[784,0.18,0.18],[523,0.38,0.30]].forEach(([freq,delay,dur])=>{
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(freq,t0+delay);
+  g.gain.setValueAtTime(0.0001,t0+delay);
+  g.gain.exponentialRampToValueAtTime(vol,t0+delay+0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+delay+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t0+delay);o.stop(t0+delay+dur+0.02)})}
+function quakeAlarm(){alarmPattern(1, 2.1)}
+function alarmPattern(reps, dur){
+ if(!soundOn||!audioCtx)return;
+ const t0=audioCtx.currentTime;
+ const n=Math.max(1, Math.floor(dur/0.42));
+ for(let k=0;k<reps;k++){
+  const t=t0+k*(dur+0.4);
+  for(let j=0;j<n;j++){
+   const tt=t+j*0.42;
+   for(const [freq,off,d] of [[988,0,0.18],[740,0.16,0.20]]){
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='square';o.frequency.setValueAtTime(freq,tt+off);
+    g.gain.setValueAtTime(0.0001,tt+off);
+    g.gain.exponentialRampToValueAtTime(0.7,tt+off+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,tt+off+d);
+    o.connect(g);g.connect(audioCtx.destination);o.start(tt+off);o.stop(tt+off+d+0.02)}}}}
+async function alarmTest(){
+ if(!soundOn){toast('Ses kapalı: önce üst çubuktaki SES düğmesini aç');return}
+ ensureAudio();
+ if(audioCtx.state!=='running'){try{await audioCtx.resume()}catch(_){}}
+ if(audioCtx.state!=='running'){toast('Tarayıcı sesi engelledi: sayfaya bir kez tıklayıp SES düğmesini aç, sonra tekrar dene');return}
+ alarmPattern(2, 3.0); // 2 kez 3 saniye, yüksek ses
+ toast('ALARM TESTİ: 2 × 3 sn çalındı (gerçek deprem değildir; ses bittiğinde kapanır)');}
+// ---------- harita uzerinde sismik dalga halkalari (gercek olay konumu = istasyon) ----------
+const pulses=[];let lastMotionId=0,motionInit=false;
+function addMotion(ev){pulses.push({lon:ev.lon,lat:ev.lat,t0:performance.now(),
+ strength:Math.min(3,Math.max(0.5,Math.log10(1+(ev.sta_lta||5)))),
+ kind:'motion',
+ color:ev.delayed_feed?'rgba(255,176,32,':'rgba(255,82,82,'})}
+const pc=$('#pulseCanvas');
+const lc=$('#ledCanvas');
+map?.on('load',()=>{
+ if(!mapSourceFailed)showMapStatus('');
+ loadInventory();
+ renderMap();
+ if(showingTurkey)fitTurkey();
+});
+const mapPanel=$('#center');
+let mapResizeFrame=0,lastMapWidth=0,lastMapHeight=0;
+const mapResizeObserver=new ResizeObserver(()=>{
+ if(mapResizeFrame)return;
+ mapResizeFrame=requestAnimationFrame(()=>{
+  mapResizeFrame=0;
+  const {clientWidth:width,clientHeight:height}=mapPanel;
+  if(!width||!height||(width===lastMapWidth&&height===lastMapHeight))return;
+  lastMapWidth=width;lastMapHeight=height;
+  pc.width=lc.width=width;pc.height=lc.height=height;
+  map?.resize();
+  if(showingTurkey)fitTurkey();
+ });
+});
+mapResizeObserver.observe(mapPanel);
+function drawPulses(){if(pulses.length>600)pulses.splice(0,pulses.length-600);const x=pc.getContext('2d');x.clearRect(0,0,pc.width,pc.height);
+ const now=performance.now();
+ for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];const age=(now-p.t0)/1000;
+  if(age>4.5){pulses.splice(i,1);continue}
+  let pt;try{pt=map.project([p.lon,p.lat])}catch(e){continue}
+  if(p.strength>0.7){x.beginPath();x.arc(pt.x,pt.y,4,0,Math.PI*2);x.fillStyle='rgba(255,188,90,.9)';x.fill()}
+  for(let k=0;k<3;k++){const a=age-k*0.5;if(a<0||a>2.5)continue;
+   const r=8+a*30*(0.6+p.strength*0.25);const alpha=Math.max(0,1-a/2.5)*0.85;
+   x.beginPath();x.arc(pt.x,pt.y,r,0,Math.PI*2);
+   if(p.kind==='freshquake'||p.kind==='demoquake'||p.kind==='motion'){x.strokeStyle=p.color+(p.dim?alpha*0.45:alpha)+')';x.lineWidth=p.dim?1.2:2}
+   else if(p.kind==='quake'){x.strokeStyle=`rgba(255,82,82,${alpha})`;x.lineWidth=1.6}
+   else if(p.demo){x.strokeStyle=`rgba(255,188,90,${alpha})`;x.lineWidth=2}
+   else{x.strokeStyle=`rgba(99,228,212,${alpha})`;x.lineWidth=2}
+   x.stroke()}}
+ requestAnimationFrame(drawPulses)}
+requestAnimationFrame(drawPulses);
+// ekranda YENI beliren depremler + son 120 dk'da meydana gelenler: KIRMIZI-SARI halkalar
+const ringCounts={};let ringTick=0;
+setInterval(()=>{
+ ringTick++;
+ const now=Date.now();
+ // yalniz EN YENI 8 depremden halka yayilir (tum noktalar ayni anda degil)
+ const list=[...(S.quakes||[])].sort((a,b)=>{const ta=new Date(a.utc.endsWith('Z')?a.utc:a.utc+'Z'),tb=new Date(b.utc.endsWith('Z')?b.utc:b.utc+'Z');return (isNaN(tb)?0:tb)-(isNaN(ta)?0:ta)}).slice(0,8);
+ for(const e of list){
+  let t0=null;
+  const f=freshQ[e.id];
+  if(f){ if(now-f.t0>7200000){ delete freshQ[e.id]; saveFreshQ(); continue } t0=f.t0 }
+  else{
+   let t;try{t=new Date(e.utc.endsWith('Z')?e.utc:e.utc+'Z')}catch(_){continue}
+   if(isNaN(t))continue;
+   const age=now-t.getTime();
+   if(age>=0&&age<7200000)t0=t.getTime(); // son 120 dk icinde meydana geldi
+  }
+  if(t0===null)continue;
+  // anlik deprem (son 15 dk) -> KIRMIZI; gecikmeli/kapali donem bilgisi -> SARI (soluk, seyrek)
+  let evT;try{const t=new Date(e.utc.endsWith('Z')?e.utc:e.utc+'Z');evT=isNaN(t)?null:t.getTime()}catch(_){evT=null}
+  const ageMin=evT===null?999:(Date.now()-evT)/60000;
+  const anlik=ageMin<=15;
+  if(!anlik && ringTick%2!==0) continue; // sarilar her 4 sn'de bir
+  const color=anlik?'rgba(255,82,82,':'rgba(255,176,32,';
+  pulses.push({lon:e.lon,lat:e.lat,t0:performance.now(),strength:1.4,kind:'freshquake',color,dim:!anlik});
+ }
+},2000);
+// ---------- SAHTE DEPREM TESTI (DEMO / D tusu): 5 sn, alarm + halkalar, KAYIT ALMAZ ----------
+let demoInt=null;
+function startDemo(){
+ const bar=$('#demoBar');bar.style.display='block';
+ bar.textContent='SAHTE DEPREM TESTİ (5 sn) — alarm sesi ve kırmızı-sarı halkalar denenir; HİÇBİR VERİ KAYDEDİLMEZ.';
+ const sid=S.station||Object.keys(S.stations)[0];const s=S.stations[sid];
+ if(s&&map){showingTurkey=false;map.flyTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),6)})}
+ if(soundOn){ensureAudio();alarmPattern(1,2.1)}
+ else toast('Ses kapalı: alarm sesi çalmaz (SES düğmesini aç)');
+ let k=0;
+ demoInt=setInterval(()=>{const st=S.stations[sid];
+  if(st){const color=(k++%2===0)?'rgba(255,82,82,':'rgba(255,176,32,';
+   pulses.push({lon:st.lon,lat:st.lat,t0:performance.now(),strength:2,kind:'demoquake',color})}},500);
+ // sismogram panelinde acik etiketli sahte dalga (gercek kayit degil)
+ const pane=$('#paneSeis');
+ if(pane&&!document.getElementById('demoWave')){
+  const wrap=document.createElement('div');wrap.className='comp';wrap.id='demoWave';
+  wrap.innerHTML='<label style="color:#ffbc5a">SAHTE DEPREM DALGASI (demo) — gerçek kayıt değildir</label>';
+  const cv=document.createElement('canvas');cv.width=1000;cv.height=74;wrap.appendChild(cv);
+  pane.prepend(wrap);
+  const x=cv.getContext('2d');const t0=performance.now();
+  const anim=()=>{if(!document.getElementById('demoWave'))return;
+   const el=(performance.now()-t0)/1000;
+   x.fillStyle='#0a1622';x.fillRect(0,0,cv.width,cv.height);
+   x.strokeStyle='#ffbc5a';x.lineWidth=1.2;x.beginPath();
+   for(let i=0;i<cv.width;i++){const t=i/cv.width*20+el*2;
+    const env=Math.exp(-Math.pow((t%6)-1,2));
+    const v=Math.sin(t*18+Math.sin(t*3)*2)*env*0.4+Math.sin(t*2.5)*0.05;
+    const y=cv.height/2-v*cv.height*0.45;
+    i?x.lineTo(i,y):x.moveTo(i,y)}
+   x.stroke();requestAnimationFrame(anim)};
+  anim();}
+ setTimeout(()=>{
+  clearInterval(demoInt);demoInt=null;bar.style.display='none';
+  for(let i=pulses.length-1;i>=0;i--)if(pulses[i].kind==='demoquake')pulses.splice(i,1);
+  const w=document.getElementById('demoWave');if(w)w.remove();
+  toast('Sahte deprem testi bitti (5 sn) — hiçbir veri kaydedilmedi');},5000);
+}
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='d'&&!e.repeat&&demoInt===null)startDemo()});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('demoBtn');if(b)b.onclick=()=>{if(demoInt===null)startDemo()}});
+if(document.getElementById('demoBtn'))document.getElementById('demoBtn').onclick=()=>{if(demoInt===null)startDemo()};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',5000)}
+// ---------- Turkiye siniri uzerinde yavas donen LED ----------
+// Sinir geometrisi: Natural Earth (genellestirilmis sinir; resmi kadastro degildir).
+let trRing=null,trCum=null,trTotal=0,ledT=0,ledLast=performance.now();
+const LED_TUR_SECONDS=75; // tam tur suresi
+const LED_COUNT=5;
+const ledTrails=Array.from({length:LED_COUNT},()=>[]);
+async function loadTurkeyRing(){
+ try{
+  const r=await fetch('/countries.geojson');const gj=await r.json();
+  let best=null,bestArea=0;const bounds=new maplibregl.LngLatBounds();
+  for(const feat of (gj.features||[])){
+   const p=feat.properties||{};
+   const isTR=p.ADM0_A3==='TUR'||(p.ADMIN&&String(p.ADMIN).toLowerCase().includes('tur'));
+   if(!isTR)continue;
+   const geom=feat.geometry||{};const polys=geom.type==='MultiPolygon'?geom.coordinates:[geom.coordinates];
+   for(const poly of polys){const ring=poly[0];if(!ring)continue;
+    if(p.ADM0_A3==='TUR')for(const point of ring)bounds.extend(point);
+    if(ring.length<10)continue;
+    let a=0;for(let i=1;i<ring.length;i++){a+=Math.abs(ring[i][0]-ring[i-1][0])+Math.abs(ring[i][1]-ring[i-1][1])}
+    if(a>bestArea){bestArea=a;best=ring}}
+  }
+  if(!best)return;
+  // Negatif isaretli alan boylam/enlem siralamasinda saat yonunu gosterir.
+  let signedArea=0;
+  for(let i=1;i<best.length;i++){
+   const [ax,ay]=best[i-1], [bx,by]=best[i];
+   signedArea+=ax*by-bx*ay;
+  }
+  trRing=signedArea>0?best.slice().reverse():best;
+  trCum=[0];trTotal=0;
+  for(let i=1;i<trRing.length;i++){
+   const dx=(trRing[i][0]-trRing[i-1][0])*Math.cos(trRing[i-1][1]*Math.PI/180);
+   const dy=trRing[i][1]-trRing[i-1][1];
+   trTotal+=Math.hypot(dx,dy);trCum.push(trTotal)}
+  if(!bounds.isEmpty()){trBounds=bounds;if(showingTurkey)fitTurkey()}
+  if(typeof loadEarthquakes==='function')loadEarthquakes(); // TR sinir poligonu hazir: depremleri yeniden ciz
+ }catch(e){}
+}
+loadTurkeyRing();
+function ringPoint(f){ // f in [0,1)
+ const target=f*trTotal;let lo=0,hi=trCum.length-1;
+ while(lo<hi){const mid=(lo+hi)>>1;if(trCum[mid]<target)lo=mid+1;else hi=mid}
+ const i=Math.max(1,lo);const seg=trCum[i]-trCum[i-1]||1e-9;const u=(target-trCum[i-1])/seg;
+ const a=trRing[i-1],b=trRing[i];
+ return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+function drawLed(){
+ const x=lc.getContext('2d');x.clearRect(0,0,lc.width,lc.height);
+ const now=performance.now();const dt=(now-ledLast)/1000;ledLast=now;
+ if(trRing){
+  ledT=(ledT+dt/LED_TUR_SECONDS)%1;
+  for(let index=0;index<LED_COUNT;index++){
+   const phase=(ledT+index/LED_COUNT)%1;
+   let pt;try{pt=map.project(ringPoint(phase))}catch(e){continue}
+   const ledTrail=ledTrails[index];
+   ledTrail.push([pt.x,pt.y]);if(ledTrail.length>26)ledTrail.shift();
+   for(let i=0;i<ledTrail.length;i++){
+    const a=(i/ledTrail.length)*0.55;const [px,py]=ledTrail[i];
+    x.beginPath();x.arc(px,py,2.2,0,Math.PI*2);x.fillStyle=`rgba(99,228,212,${a})`;x.fill()}
+   x.save();x.shadowColor='#63e4d4';x.shadowBlur=16;
+   x.beginPath();x.arc(pt.x,pt.y,4,0,Math.PI*2);x.fillStyle='#a9fff2';x.fill();
+   x.beginPath();x.arc(pt.x,pt.y,8,0,Math.PI*2);x.strokeStyle='rgba(99,228,212,.35)';x.lineWidth=1.5;x.stroke();
+   x.restore();
+  }
+  window.__ledT=ledT;
+ }
+ requestAnimationFrame(drawLed)}
+requestAnimationFrame(drawLed);
+let invLoaded=false;
+async function loadInventory(){
+ try{const r=await fetch('/api/inventory');if(!r.ok)return;const d=await r.json();
+  const sm=d.summary||{};
+  $('#invStats').innerHTML=
+   `Türkiye içi metadata: <b>${sm.stations_in_turkey??'—'}</b><br>`+
+   `Türkiye dışı bölgesel: <b>${sm.stations_outside_turkey??'—'}</b><br>`+
+   `Canlı doğrulanmış: <b>${sm.live_verified??'—'}</b><br>`+
+   `Arşiv erişilebilir: <b>${sm.archive_available_stations??'—'}</b> (tek tek doğrulanmış: ${sm.archive_verified_stations??'—'})<br>`+
+   `<span style="color:#f5b942">AFAD/GZ/GW: erişim doğrulanamadı</span><br><small>Kaynak: KOERI EIDA + GEOFON FDSN gerçek sorguları</small>`;
+  const feats=[];
+  const activeStas=new Set(Object.values(S.channels||{}).map(c=>c.network+'.'+c.station));
+  for(const s of (d.stations||[])){
+   if(s.live_status==='LIVE_VERIFIED')continue;
+   if(activeStas.has(s.network+'.'+s.station))continue; // canli motor kanali: cift popup onlenir
+   const outside=s.country_region==='OUTSIDE_TR';
+   const color=outside?'#c792ea':(s.archive_status&&s.archive_status.startsWith('DATASELECT')?'#4a9eda':'#5b7186');
+   feats.push({type:'Feature',properties:{sid:s.network+'.'+s.station,provider:s.provider||s.network,live:s.live_status,archive:s.archive_status,color,r:outside?4:3},geometry:{type:'Point',coordinates:[s.lon,s.lat]}})}
+  if(map?.getSource('inventory'))map?.getSource('inventory').setData({type:'FeatureCollection',features:feats});
+  invLoaded=true}catch(e){}}
+setInterval(()=>{if(invLoaded)loadInventory()},120000);
+function processMotion(d){const evs=d.motion_events||[];
+ for(const ev of evs){if(ev.id>lastMotionId){lastMotionId=ev.id;
+  if(motionInit){addMotion(ev);  // halka HER ZAMAN gorunur: canli->kirmizi, gecikmeli->sari
+   if(alertOn){ping(ev.sta_lta);
+    toast(`SİSMİK HAREKET: ${ev.nslc} · STA/LTA ${ev.sta_lta} · ${ev.utc} · sınıflandırılmadı (deprem/patlatma ayrımı yapılmaz)`)}}}}
+ motionInit=true}
+// ---------- anlik uyari sistemi ac/kapa (varsayilan KAPALI; bilgi amacli, tahmin degil) ----------
+let alertOn=localStorage.getItem('q19alert')==='1';
+function updAlertBtn(){const b=$('#alertBtn');if(!b)return;
+ b.textContent=alertOn?'⚡ ANLIK UYARI: AÇIK':'⚡ ANLIK UYARI: KAPALI';
+ b.style.color=alertOn?'#3ddc84':'',b.style.borderColor=alertOn?'#1c4a30':''}
+$('#alertBtn')&&($('#alertBtn').onclick=()=>{
+ alertOn=!alertOn;localStorage.setItem('q19alert',alertOn?'1':'0');updAlertBtn();
+ if(alertOn){toast('Anlık uyarı AÇIK: yerel sismik harekette sesli bildirim. Bu bilgi amaçlıdır; deprem tahmini değildir.'+(soundOn?'':' (Ses için SES düğmesini de aç)'))}
+ else toast('Anlık uyarı KAPATILDI')});
+updAlertBtn();
+function fmtAge(a){return a==null?'—':(a<0?('−'+(-a).toFixed(1)):a.toFixed(1))+' sn'}
+function trTime(utc){if(!utc)return '—';const iso=utc.endsWith('Z')?utc:utc+'Z';const d=new Date(iso);return isNaN(d)?utc:d.toLocaleTimeString('tr-TR')}
+function render(d){S.snap=d;
+ $('#connBadge').textContent=trStatus(d.connection||d.status);$('#connBadge').className='badge '+(d.connection||d.status);
+ $('#srcInfo').textContent=d.source+' · '+(d.live_channels||0)+'/'+(d.total_channels||0)+' kanal canlı';
+ $('#lastData').textContent='Son ölçüm: '+(d.end_utc?trTime(d.end_utc)+' UTC ('+fmtAge(d.age_seconds)+' önce)':'—');
+ if(d.system)$('#sysInfo').textContent='CPU %'+Number(d.system.cpu_process_pct??0).toFixed(1)+' · RAM '+Math.round(d.system.ram_mb||0)+' MB · Disk '+(d.system.disk_free_gb??'—')+' GB boş';
+ const warn=$('#warnbar');
+ if(d.archive&&d.archive.paused){warn.style.display='block';warn.textContent='ARSİV DURDU: '+d.archive.pause_reason}
+ else if(d.connection==='RECONNECTING'){warn.style.display='block';warn.textContent='CANLI VERİ BAĞLANTISI KESİLDİ — yeniden bağlanılıyor (son gerçek gözlem korunur, LIVE sayılmaz)'}
+ else warn.style.display='none';
+ S.channels=d.channels||{};
+ const stMap={};
+ for(const n in S.channels){const c=S.channels[n];const sid=c.network+'.'+c.station;(stMap[sid]=stMap[sid]||{sid,net:c.network,sta:c.station,lat:c.latitude,lon:c.longitude,channels:[],worst:null}).channels.push(n);
+  const rank={LIVE:0,DELAYED:1,STALE:2,DISCONNECTED:3,RECONNECTING:2,CALIBRATION_UNAVAILABLE:4,METADATA_ONLY:5,UNKNOWN:6};
+  if(stMap[sid].worst==null||rank[c.status]<rank[stMap[sid].worst])stMap[sid].worst=c.status}
+ S.stations=stMap;renderStList();renderMap();
+ {const key=(S.station||'')+'|'+(S.selectedNSLC||'');const nowMs=Date.now();
+  if(key!==S._detailKey||nowMs-(S._detailT||0)>5000){S._detailKey=key;S._detailT=nowMs;renderDetail()}}
+ // ilk yuklemede otomatik istasyon secimi: sismogram paneli bos kalmasin
+ if(!S.station&&Object.keys(S.stations).length){
+  const firstLive=Object.values(S.stations).find(s=>s.worst==='LIVE')||Object.values(S.stations)[0];
+  S.station=firstLive.sid;
+  S.selectedNSLC=firstLive.channels.find(n=>n.endsWith('.BHZ'))||firstLive.channels[0];
+  renderStList();renderDetail();loadSeis();}
+ processMotion(d);
+ renderHealth();
+ tick();}
+function renderStList(){const el=$('#stList');el.innerHTML='';
+ for(const sid in S.stations){const s=S.stations[sid];const d=document.createElement('div');
+  d.className='station'+(S.station===sid?' sel':'');
+  d.innerHTML=`<span class="st badge ${s.worst}">${trStatus(s.worst)}</span><span class="nm">${sid}</span><div class="note">${s.channels.length} kanal</div>`;
+  d.onclick=()=>selectStation(sid);el.appendChild(d)}}
+function renderMap(){const feats=[];const healthMode=S.mode==='HEALTH';
+ for(const sid in S.stations){const s=S.stations[sid];let r=6,color=statusColor(s.worst);
+  const chs=s.channels.map(n=>S.channels[n]).filter(c=>c.has_data);
+  if(S.mode==='DELAY'&&chs.length){const ages=chs.map(c=>c.age_seconds).filter(x=>x!=null);const age=ages.length?Math.min(...ages):null;
+   color=age==null?'#5b7186':age<=30?'#37d67a':age<=120?'#f5b942':age<=600?'#ff9800':'#ef5350';
+   r=6+Math.min(8,(age||0)/90);}
+  else if(S.mode==='QUALITY'&&chs.length){const bad=chs.some(c=>(c.quality_flags||[]).length);color=bad?'#ff9800':'#37d67a';}
+  else if(S.mode==='SIGN'&&chs.length){let v=0;for(const c of chs){if(c.last_sample!=null&&Math.abs(c.last_sample)>Math.abs(v))v=c.last_sample}
+   color=v>0?'#ef5350':v<0?'#4a9eda':'#5b7186';r=6+Math.min(8,Math.max(0,Math.log10(1+Math.abs(v))*2));}
+  else if(S.mode!=='HEALTH'&&chs.length){let peak=0;for(const c of chs){const cal=c.calibration;if(cal&&cal.ok&&cal.metrics){const v=Math.abs(cal.metrics.window_peak||0);peak=Math.max(peak,v)}}
+   if(peak>0){r=6+Math.min(8,Math.log10(1+peak*1e6)*3);color=S.mode==='NORM'?'#63e4d4':color}}
+  feats.push({type:'Feature',properties:{sid,color,r:healthMode?7:r},geometry:{type:'Point',coordinates:[s.lon,s.lat]}})}
+ if(map?.getSource('stations'))map?.getSource('stations').setData({type:'FeatureCollection',features:feats})}
+function renderHealth(){const el=$('#health');if(!el||!S.channels)return;
+ const rows=Object.values(S.channels);
+ let h='<h3>İstasyon Sağlık Merkezi</h3><div style="max-height:260px;overflow-y:auto">';
+ for(const c of rows){
+  const color=statusColor(c.status);
+  const cal=c.calibration?(c.calibration.ok?'kalibre':'kalibrasyon yok'):'bekliyor';
+  const feed=c.feed==='DELAYED_ARCHIVE'?'GECİKMELİ ARŞİV':'SEEDLINK';
+  h+=`<div class="chrow" style="display:block" data-hn="${c.nslc}"><span style="color:${color}">●</span> <b>${c.nslc}</b> <span style="float:right;color:${color}">${trStatus(c.status)}</span><br>
+  <span class="note">${feed} · yaş ${fmtAge(c.age_seconds)} · P50 ${c.latency.p50??'—'} sn · ${cal}${(c.quality_flags||[]).length?' · ⚠ '+c.quality_flags.join(','):''}</span></div>`}
+ h+='</div>';
+ el.innerHTML=h;
+ el.querySelectorAll('[data-hn]').forEach(x=>x.onclick=()=>{const n=x.dataset.hn;const c=S.channels[n];if(!c)return;
+  S.station=c.network+'.'+c.station;S.selectedNSLC=n;renderDetail();loadSeis()})}
+function selectStation(sid){S.station=sid;const s=S.stations[sid];if(!s)return;
+ const pref=s.channels.find(n=>n.endsWith('.BHZ'))||s.channels[0];S.selectedNSLC=pref;
+ showingTurkey=false;map?.flyTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),6.5)});
+ renderStList();renderDetail();loadSeis();}
+function renderDetail(){const el=$('#chDetail');
+ if(!S.station){el.innerHTML='<h3>İstasyon Detayı</h3><div class="note">Haritadan veya soldan bir istasyon seçin.</div>';return}
+ const s=S.stations[S.station];let h=`<h3>${S.station}</h3><div class="kv"><b>Enlem</b><span>${s.lat.toFixed(4)}°</span></div><div class="kv"><b>Boylam</b><span>${s.lon.toFixed(4)}°</span></div><div class="kv"><b>Durum</b><span class="badge ${s.worst}">${trStatus(s.worst)}</span></div><h3>Kanallar</h3>`;
+ for(const n of s.channels){const c=S.channels[n];if(!c)continue;
+  h+=`<div class="chrow${S.selectedNSLC===n?' sel':''}" data-n="${n}"><span>${n}</span><span style="color:${statusColor(c.status)}">${trStatus(c.status)}</span></div>`}
+ el.innerHTML=h;el.querySelectorAll('.chrow').forEach(x=>x.onclick=()=>{S.selectedNSLC=x.dataset.n;renderDetail();loadSeis();if($('#tabSpec').classList.contains('on'))loadSpec()});
+ const c=S.channels[S.selectedNSLC];
+ if(c){let cal=c.calibration;
+  h=`<h3>Kanal Bilgisi</h3>
+  <div class="kv"><b>NSLC</b><span>${c.nslc}</span></div>
+  <div class="kv"><b>Örnekleme</b><span>${c.sample_rate_observed||c.sample_rate} Hz</span></div>
+  <div class="kv"><b>Sensör</b><span title="${c.sensor_description||''}">${(c.sensor_description||'—').slice(0,24)}</span></div>
+  <div class="kv"><b>Response</b><span>${c.response_present?'tam (StationXML)':'YOK'}</span></div>
+  <div class="kv"><b>Duyarlılık</b><span>${c.sensitivity?c.sensitivity.toExponential(2)+' '+c.input_units+'/'+c.output_units:'—'}</span></div>
+  <div class="kv"><b>Son veri</b><span class="utc">${trTime(c.last_end_utc)} UTC</span></div>
+  <div class="kv"><b>Veri yaşı</b><span>${fmtAge(c.age_seconds)}</span></div>
+  <div class="kv"><b>Kapsam 60 sn</b><span>%${(c.coverage_60s*100).toFixed(0)}</span></div>
+  <div class="kv"><b>Gecikme P50</b><span>${c.latency.p50??'—'} sn</span></div>
+  <div class="kv"><b>Gecikme P95</b><span>${c.latency.p95??'—'} sn</span></div>
+  <div class="kv"><b>Kalite</b><span>${c.quality_flags.length?c.quality_flags.join(', '):'temiz'}</span></div>
+  <h3>Kalibrasyon</h3>`;
+  if(cal&&cal.ok){h+=`<div class="kv"><b>Durum</b><span style="color:var(--live)">DOĞRULANDI</span></div>
+  <div class="kv"><b>Mod</b><span>${cal.mode} (${cal.unit})</span></div>
+  <div class="kv"><b>Pencere tepesi</b><span>${cal.metrics.window_peak.toExponential(2)} ${cal.unit}</span></div>
+  <div class="kv"><b>Pencere RMS</b><span>${cal.metrics.window_rms.toExponential(2)} ${cal.unit}</span></div>
+  <div class="note">Pencere bazlı tepe değer; tamamlanmış olayın nihai değeri değildir. Kenar bölgeler geçersiz sayılır.</div>`}
+  else if(cal){h+=`<div class="kv"><b>Durum</b><span class="badge CALIBRATION_UNAVAILABLE">CALIBRATION_UNAVAILABLE</span></div><div class="note">${cal.error}</div>`}
+  else h+=`<div class="note">Kalibrasyon penceresi bekleniyor (60 s gerçek veri gerekir).</div>`;
+  el.insertAdjacentHTML('beforeend',h)}}
+function waveSurface(canvas){
+ const W=canvas.clientWidth,H=canvas.clientHeight;
+ if(!W||!H)return null;
+ const ratio=window.devicePixelRatio||1;
+ const width=Math.round(W*ratio),height=Math.round(H*ratio);
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ const x=canvas.getContext('2d');
+ x.setTransform(width/W,0,0,height/H,0,0);
+ return {x,W,H};
+}
+function drawWave(canvas,segments,opts){
+ const surface=waveSurface(canvas);
+ if(!surface)return;
+ const {x,W,H}=surface;
+ x.fillStyle='#081220';x.fillRect(0,0,W,H);
+ const t1=opts.endTime??Date.now()/1000,t0=t1-opts.window;
+ let lo=Infinity,hi=-Infinity;
+ for(const seg of segments||[]){
+  const start=Math.max(0,Math.ceil((t0-seg.start)*seg.rate));
+  const end=Math.min(seg.data.length,Math.floor((t1-seg.start)*seg.rate)+1);
+  for(let i=start;i<end;i++){const v=seg.data[i];if(!Number.isFinite(v))continue;lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ }
+ x.fillStyle='#a8bfd3';
+ x.font='12px "Segoe UI", system-ui';
+ if(!Number.isFinite(lo)||!Number.isFinite(hi)){x.fillText('GERÇEK VERİ YOK',10,H/2);return}
+ if(hi===lo){const margin=Math.max(Math.abs(lo)*1e-9,opts.mode==='RAW'?1:1e-12);lo-=margin;hi+=margin}
+ let precision=1;
+ while(precision<16&&hi.toExponential(precision)===lo.toExponential(precision))precision++;
+ const unit=opts.unit?' '+opts.unit:'';
+ const topLabel=hi.toExponential(precision)+unit,bottomLabel=lo.toExponential(precision)+unit;
+ const left=Math.ceil(Math.max(x.measureText(topLabel).width,x.measureText(bottomLabel).width))+11;
+ const top=8,bottom=H-19,plotWidth=W-left-4,plotHeight=bottom-top;
+ if(plotWidth<=0||plotHeight<=0)return;
+ x.strokeStyle='#274056';x.lineWidth=1;
+ for(let k=0;k<=4;k++){const y=top+plotHeight*k/4;x.beginPath();x.moveTo(left,y);x.lineTo(W,y);x.stroke()}
+ x.fillText(topLabel,3,top+5);x.fillText(bottomLabel,3,bottom);
+ x.textAlign='center';
+ for(let k=1;k<=5;k++){
+  const ts=new Date((t1-k*opts.window/6)*1000).toISOString().slice(14,19);
+  x.fillText(ts,left+(1-k/6)*plotWidth,H-4);
+ }
+ x.textAlign='start';
+ x.strokeStyle=opts.color||'#4fd1c5';x.lineWidth=1.2;
+ const y=v=>bottom-(v-lo)/(hi-lo)*plotHeight;
+ // veri bosluklari: kirmizimsi bant (bosluk acikca gorunur; ornek uydurulmaz)
+ const sorted=[...(segments||[])].sort((a,b)=>a.start-b.start);
+ for(let i=1;i<sorted.length;i++){const g0=sorted[i-1].end,g1=sorted[i].start;
+  if(g1-g0>2/(sorted[i].rate||1)){
+   const px0=left+(Math.max(g0,t0)-t0)/opts.window*plotWidth;
+   const px1=left+(Math.min(g1,t1)-t0)/opts.window*plotWidth;
+   if(px1>px0){x.fillStyle='rgba(239,83,80,0.14)';x.fillRect(px0,top,px1-px0,plotHeight)}}}
+ x.strokeStyle=opts.color||'#4fd1c5';
+ for(const seg of segments){
+  const start=Math.max(0,Math.ceil((t0-seg.start)*seg.rate));
+  const end=Math.min(seg.data.length,Math.floor((t1-seg.start)*seg.rate)+1);
+  if(end<=start)continue;
+  const step=Math.max(1,Math.floor(opts.window*seg.rate/plotWidth));
+  x.beginPath();
+  for(let i=start;i<end;i+=step){
+   let min=Infinity,max=-Infinity;
+   for(let j=i;j<Math.min(i+step,end);j++){const v=seg.data[j];if(!Number.isFinite(v))continue;min=Math.min(min,v);max=Math.max(max,v)}
+   if(min===Infinity)continue;
+   const px=left+(seg.start+i/seg.rate-t0)/opts.window*plotWidth;
+   if(i===start)x.moveTo(px,y(max));else x.lineTo(px,y(max));
+   x.lineTo(px,y(min));
+  }
+  x.stroke();
+ }
+}
+let seisRequest=0,seisPending=false;
+async function loadSeis(){
+ if(!S.selectedNSLC)return;
+ const request=++seisRequest;
+ seisPending=true;
+ const win=+$('#winSel').value;
+ const st=S.stations[S.station];
+ const comps=st?st.channels.filter(n=>/[ENZ]$/.test(n)&&S.channels[n]?.has_data).slice(0,3):[];
+ const list=comps.length?comps:[S.selectedNSLC];
+ const pane=$('#paneSeis');
+ const mode=S.mode==='PHYS'?'VELOCITY':S.mode==='NORM'?'NORMALIZED':'RAW';
+ const rows=await Promise.all(list.map(async nslc=>{
+  const compColor={E:'#ff8a80',N:'#7ee787',Z:'#63b3ff'}[nslc.slice(-1)]||'#4fd1c5';
+  const opts={mode,window:win,color:compColor,unit:mode==='VELOCITY'?'m/s':mode==='NORMALIZED'?'rel':'counts'};
+  const fetchWave=async mode=>{
+   const r=await fetch(`/api/seismogram?nslc=${encodeURIComponent(nslc)}&seconds=${win}&mode=${mode}`,{signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error(`HTTP ${r.status}`);
+   return r.json();
+  };
+  try{
+   const d=await fetchWave(mode);
+   if(d.calibration_unavailable){
+    const raw=await fetchWave('RAW');
+    return {nslc,label:nslc+' — KALİBRASYON YOK (ham counts)',segments:raw.segments,opts:{mode:'RAW',window:win,color:'#8fa7bd',unit:'counts'}};
+   }
+   return {nslc,label:nslc,segments:d.segments,opts};
+  }catch(error){
+   console.error('Sismogram alınamadı',nslc,error);
+   return {nslc,label:nslc+' — Veri alınamadı',segments:[],opts};
+  }
+ }));
+ if(request!==seisRequest)return;
+ seisPending=false;
+ const current=[...pane.querySelectorAll('[data-trace]')];
+ if(current.some((row,i)=>row.dataset.trace!==list[i])||current.length!==list.length){
+  for(const row of current)row.remove();
+  for(const nslc of list){
+   const row=document.createElement('div');row.className='comp';row.dataset.trace=nslc;
+   row.append(document.createElement('label'),document.createElement('canvas'));
+   pane.appendChild(row);
+  }
+ }
+ pane.querySelectorAll('[data-trace]').forEach((row,i)=>{
+  const data=rows[i];
+  const label=row.querySelector('label');
+  if(label.textContent!==data.label)label.textContent=data.label;
+  drawWave(row.querySelector('canvas'),data.segments,data.opts);
+ });
+ $('#seisNote').textContent=(mode==='VELOCITY'?'Fiziksel birim: m/s (kalibre) · kenar bölgeler geçersiz · ':mode==='NORMALIZED'?'Göreli genlik (fiziksel ölçüm DEĞİL) · ':'Ham counts · ')+rows.length+' bileşen · pencere '+win+' sn';
+}
+async function loadMulti(){
+ const pane=$('#paneMulti');if(!pane||!S.channels)return;
+ const win=+$('#winSel').value;
+ const all=Object.values(S.channels).filter(c=>c.has_data).sort((a,b)=>(b.last_packet_epoch||0)-(a.last_packet_epoch||0));
+ const live=all.filter(c=>c.feed!=='DELAYED_ARCHIVE').slice(0,4);
+ const delayedK=all.filter(c=>c.feed==='DELAYED_ARCHIVE').slice(0,2);
+ const entries=[...live,...delayedK];
+ pane.innerHTML='';
+ if(!entries.length){pane.innerHTML='<div class="note">Henüz gerçek veri yok.</div>';return}
+ for(const c of entries){
+  const wrap=document.createElement('div');wrap.className='comp';
+  wrap.innerHTML=`<label>${c.nslc} <span style="color:${statusColor(c.status)}">${trStatus(c.status)}</span>${c.feed==='DELAYED_ARCHIVE'?' · gecikmeli arsiv':''}</label>`;
+  const cv=document.createElement('canvas');cv.width=1000;cv.height=64;wrap.appendChild(cv);pane.appendChild(wrap);
+  try{const r=await fetch(`/api/seismogram?nslc=${encodeURIComponent(c.nslc)}&seconds=${win}&mode=RAW`);const d=await r.json();
+   drawWave(cv,d.segments,{mode:'RAW',window:win,unit:'counts',color:c.feed==='DELAYED_ARCHIVE'?'#b388ff':'#4fd1c5'})}catch(e){}
+ }
+}
+setInterval(()=>{if(document.hidden)return;const t=$('#tabMulti');if(t&&t.classList.contains('on'))loadMulti()},2500);
+// ---------- son 12 saatteki depremler (yerel katalog oncelikli; haritada kirmizi nokta) ----------
+function pointInRing(lon,lat,ring){let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+  if(((yi>lat)!=(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside}
+ return inside}
+let knownQ=null; // onceki deprem listesi (yeni deprem alarmi icin)
+// ekranda YENI beliren depremler: id -> {t0, lon, lat, ring} (sayfa yenilenince korunur)
+let freshQ = {};
+try { freshQ = JSON.parse(localStorage.getItem('q19freshQ') || '{}') } catch (_) { freshQ = {} }
+function saveFreshQ() { try { localStorage.setItem('q19freshQ', JSON.stringify(freshQ)) } catch (_) { } }
+async function loadEarthquakes(){
+ const el=$('#eqList');if(!el)return;
+ try{const r=await fetch('/api/earthquakes?hours=12');const d=await r.json();
+  const evs=d.events||[];
+  // Turkiye icindeki depremler: gercek sinir poligonu ile (kaba kutu degil)
+  const inTR=trRing?evs.filter(e=>pointInRing(e.lon,e.lat,trRing)):evs.filter(e=>e.lat>=35.8&&e.lat<=42.1&&e.lon>=25.6&&e.lon<=44.8);
+  // YENI deprem alarmi: onceki listede olmayan olay (ilk yuklemede calmaz)
+  const ids=new Set(inTR.map(e=>e.id));
+  if(knownQ){
+   const fresh=inTR.filter(e=>!knownQ.has(e.id)).sort((a,b)=>b.magnitude-a.magnitude);
+   for(const e of inTR){ if(!knownQ.has(e.id)&&!freshQ[e.id]) freshQ[e.id]={t0:Date.now(),lon:e.lon,lat:e.lat,ring:0}; }
+   for(const id in freshQ){ if(Date.now()-freshQ[id].t0>7200000) delete freshQ[id]; } // 120 dk sonra halka durur
+   saveFreshQ();
+   if(fresh.length){quakeAlarm();
+    const f=fresh[0];const t=new Date(f.utc.endsWith('Z')?f.utc:f.utc+'Z');
+    const ts=isNaN(t)?'':new Date(t.getTime()+3*3600000).toISOString().slice(11,16)+' TSİ';
+    // demo gibi: depremin oldugu noktaya zoom (anlik ya da gecikmeli farketmez)
+    try{map.flyTo({center:[f.lon,f.lat],zoom:Math.max(map.getZoom(),7),speed:1.4})}catch(_){}
+    toast(`YENİ DEPREM: M${f.magnitude.toFixed(1)} ${f.place} · ${ts}`)}
+  }
+  knownQ=ids;
+  S.quakes=inTR; // yeni deprem halkalari icin
+  if(map&&map.getSource('quakes'))map.getSource('quakes').setData({type:'FeatureCollection',
+   features:inTR.map(e=>{const utcStr=e.utc||'';let tsi='';
+    try{const t=new Date(utcStr.endsWith('Z')?utcStr:utcStr+'Z');
+     if(!isNaN(t))tsi=new Date(t.getTime()+3*3600000).toISOString().slice(0,16).replace('T',' ')+' TSİ';}catch(_){}
+    return {type:'Feature',properties:{mag:e.magnitude.toFixed(1),place:e.place||'',time:tsi||utcStr,depth:e.depth_km.toFixed(0),source:d.source,r:5+Math.min(10,Math.max(0,e.magnitude))},geometry:{type:'Point',coordinates:[e.lon,e.lat]}}})});
+  let h=`<div style="margin-top:6px;border-top:1px solid var(--line);padding-top:4px">
+   <b style="color:var(--txt)">Son 12 saat depremleri</b> <span style="color:var(--dim)">· Türkiye içi ${inTR.length}/${evs.length} olay · ${d.source||'kaynak yok'} · saatler TSİ (UTC+3) · haritada kırmızı nokta · son 1 saatteki depremler halka üretir</span>
+   <div style="max-height:86px;overflow-y:auto;margin-top:2px">`;
+  if(!inTR.length)h+='<div>Kayıtlı olay yok.</div>';
+  for(const e of inTR){
+   const iso=e.utc.endsWith('Z')?e.utc.replace(' ','T'):e.utc.replace(' ','T')+'Z';
+   const t=new Date(iso);
+   const ts=isNaN(t)?e.utc:new Date(t.getTime()+3*3600000).toISOString().slice(11,16);
+   h+=`<div style="display:flex;gap:10px;padding:1px 2px;border-bottom:1px dotted #16293c">
+    <span class="utc" style="color:var(--dim)">${ts} TSİ</span>
+    <span style="color:${e.magnitude>=4?'#ff8a80':e.magnitude>=3?'#ffb020':'#9fb8cf'};font-weight:600">M${e.magnitude.toFixed(1)}</span>
+    <span>${e.place||''}</span>
+    <span style="color:var(--dim);margin-left:auto">${e.depth_km.toFixed(0)} km</span></div>`}
+  h+='</div></div>';el.innerHTML=h}
+ catch(e){if($('#eqList'))$('#eqList').textContent='Deprem listesi hatası: '+e}}
+setTimeout(loadEarthquakes,3000);setInterval(()=>{if(!document.hidden)loadEarthquakes()},10000);
+async function loadSpec(){if(!S.selectedNSLC)return;const nslc=S.selectedNSLC;const cv=$('#spec');
+ try{const r=await fetch(`/api/spectrogram?nslc=${encodeURIComponent(nslc)}&seconds=120`);const d=await r.json();
+  if(d.error){$('#specNote').textContent=d.error;return}
+  const x=cv.getContext('2d');const W=cv.width,H=cv.height;const f=d.freqs,t=d.times,P=d.power_db;
+  const db=P.flat();const vmin=Math.min(...db),vmax=Math.max(...db);
+  const img=x.createImageData(W,H);
+  for(let px=0;px<W;px++){const ti=Math.floor(px/W*(t.length-1));
+   for(let py=0;py<H;py++){const fi=Math.floor((1-py/H)*(f.length-1));
+    const v=(P[fi][ti]-vmin)/((vmax-vmin)||1);
+    const r8=Math.round(255*Math.min(1,Math.max(0,v*1.8-0.4))),g8=Math.round(255*v),b8=Math.round(255*Math.min(1,v*2.2));
+    const o=(py*W+px)*4;img.data[o]=r8;img.data[o+1]=g8;img.data[o+2]=b8;img.data[o+3]=255}}
+  x.putImageData(img,0,0);
+  $('#specNote').textContent=nslc+' · '+t.length+' zaman adımı · pencere '+d.window_seconds+' sn · örtüşme %50 · Nyquist '+d.nyquist+' Hz · '+d.unit_note}
+ catch(e){$('#specNote').textContent='Spektrogram alınamadı: '+e}}
+let legendMode=null;
+function tick(){const d=S.snap;if(!d)return;
+ const now=new Date();const tr=new Date(now.getTime()+(now.getTimezoneOffset()*60000)+(3*3600000));
+ $('#clock').textContent=now.toISOString().slice(11,19)+' UTC · '+tr.toLocaleTimeString('tr-TR')+' (TSİ)';
+ let legendHead;
+ if(S.mode==='DELAY'){legendHead='<b style="color:#e3ebf5">Gecikme katmanı</b><br>yeşil ≤30 sn · sarı ≤2 dk<br>turuncu ≤10 dk · kırmızı daha eski<br><span class="note">KO kanalları ~5 dk gecikmeli arşivdir</span><br>'}
+ else if(S.mode==='QUALITY'){legendHead='<b style="color:#e3ebf5">Kalite katmanı</b><br>yeşil: temiz · turuncu: kalite bayrağı<br>'}
+ else if(S.mode==='SIGN'){legendHead='<b style="color:#e3ebf5">İşaretli düşey hareket</b><br><span class="smalldot" style="background:#ef5350"></span>yukarı (pozitif) · <span class="smalldot" style="background:#4a9eda"></span>aşağı (negatif)<br>boyut: son gerçek örneğin büyüklüğü<br>'}
+ else legendHead='<b style="color:#e3ebf5">Durum</b><br>'+
+  ['LIVE','DELAYED','CALIBRATION_UNAVAILABLE','METADATA_ONLY','STALE'].map(s=>{
+   return `<span class="smalldot" style="background:${statusColor(s)}"></span>${trStatus(s)}`}).join('<br>')+
+  `<br><span class="smalldot" style="background:#ef5350"></span>${trStatus('DISCONNECTED')}`;
+ if(legendMode===S.mode)return;
+ legendMode=S.mode;
+ $('#mapLegend').innerHTML=legendHead+
+  '<br><b style="color:#e3ebf5">Ulusal envanter</b><br>'+
+  '<span class="smalldot" style="background:#37d67a;width:10px;height:10px"></span>büyük yeşil: canlı veri<br>'+
+  '<span class="smalldot" style="background:#4a9eda"></span>mavi: metadata + arşiv erişimi<br>'+
+  '<span class="smalldot" style="background:#5b7186"></span>gri: yalnız metadata<br>'+
+  '<span class="smalldot" style="background:#c792ea"></span>mor: Türkiye dışı bölgesel'+
+  (S.mode==='NORM'?'<br><br>Nokta boyutu: göreli<br>sinyal genliği':'')}
+setInterval(tick,500);
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ S.mode=b.dataset.m;renderMap(S.snap);loadSeis()});
+$('#winSel').onchange=()=>loadSeis();
+$('#tabSeis').onclick=()=>showTab('Seis');$('#tabMulti').onclick=()=>showTab('Multi');$('#tabSpec').onclick=()=>{showTab('Spec');loadSpec()};
+$('#tabReplay').onclick=()=>showTab('Replay');
+function showTab(t){['Seis','Multi','Spec','Replay'].forEach(x=>{$('#tab'+x).classList.toggle('on',x===t);$('#pane'+x).style.display=x===t?'':'none'});
+ if(t==='Seis')loadSeis();if(t==='Multi')loadMulti()}
+setInterval(()=>{if(document.hidden)return;if(!seisPending&&$('#tabSeis').classList.contains('on'))loadSeis()},1500);
+setInterval(()=>{if(document.hidden)return;if($('#tabSpec').classList.contains('on'))loadSpec()},5000);
+async function initReplay(){try{const r=await fetch(`/api/replay/available?nslc=${encodeURIComponent(S.selectedNSLC||'GE.ARPR..BHZ')}`);
+ const d=await r.json();const note=$('#repNote');
+ if(d.segments&&d.segments.length){const s0=d.segments[0].start,s1=d.segments[d.segments.length-1].end;
+  const toLocal=v=>new Date(new Date(v.endsWith('Z')?v:v+'Z').getTime()+3*3600000).toISOString().slice(0,19);
+  $('#repStart').value=toLocal(s0);$('#repEnd').value=toLocal(s1);
+  note.textContent=`Arşivde ${d.segments.length} gerçek kayıt bloğu var (${s0} → ${s1}). `+(note.dataset.base||'')}
+ else note.textContent='Bu kanal için arşivde henüz gerçek kayıt yok. Sistem çalıştıkça canlı veri SDS arşivine yazılır.'}catch(e){}}
+$('#tabReplay').addEventListener('click',initReplay,{once:true});
+$('#repNote').dataset.base=$('#repNote').textContent;
+$('#repGo').onclick=async()=>{if(!S.selectedNSLC)return;
+ // datetime-local degerleri TSI kabul edilir; UTC'ye cevrilir (yerel saat sanilip 3 saat kaymaz)
+ const toUtc=v=>new Date(new Date(v+':00Z').getTime()-3*3600000).toISOString();
+ const body={nslc:S.selectedNSLC,start_utc:toUtc($('#repStart').value),end_utc:toUtc($('#repEnd').value),speed:+$('#repSpeed').value};
+ const r=await fetch('/api/replay/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(d.detail){$('#repNote').textContent='HATA: '+d.detail;return}
+ $('#repState').style.display='inline-block';$('#repNote').textContent='REPLAY — tarihsel kayıt oynatılıyor (hız '+d.speed+'×) · '+d.nslc;
+ if(S.repWS)S.repWS.close();
+ S.repWS=new WebSocket('ws://'+location.host+'/ws?mode=replay');
+ S.repWS.onmessage=e=>{const f=JSON.parse(e.data);
+  if(f.type==='replay'){drawWave($('#repWave'),[{start:f.replay_epoch,end:f.replay_epoch+f.npts/f.rate,data:f.data,rate:f.rate}],{mode:'RAW',window:3600,endTime:f.replay_epoch+f.npts/f.rate,color:'#c792ea'});
+   $('#repNote').textContent='REPLAY '+f.replay_time+' UTC · hız '+f.speed+'× · '+f.nslc+' · NOKTA: tarihsel kayıt, canlı değildir'}
+  else if(f.type==='replay_end'){$('#repState').style.display='none';$('#repNote').textContent='Replay bitti: '+f.status+(f.gaps&&f.gaps.length?' · boşluk: '+f.gaps.length:'')}}};
+$('#repStop').onclick=()=>{fetch('/api/replay/stop',{method:'POST'});if(S.repWS)S.repWS.close();$('#repState').style.display='none'};
+// ---------- Tarihsel olay replay (coklu istasyon, IGNITION 005) ----------
+let histMulti={}, histWS=null;
+async function loadHistorical(){
+ try{const r=await fetch('/api/historical/events');const d=await r.json();
+  const sel=$('#histEvent');sel.innerHTML='';
+  for(const ev of d.events||[]){
+   const opt=document.createElement('option');opt.value=ev.key||ev.id;
+   opt.textContent=(ev.key||ev.id)+' · M'+(ev.magnitude??'?')+' · '+(ev.utc||'');
+   sel.appendChild(opt)}
+  const info=$('#histInfo');
+  if(d.records&&d.records.length){info.textContent=`${d.records.length} gerçek tarihsel kayıt: `+d.records.map(x=>x.nslc+' ('+x.sampling_rate+' Hz)').join(', ')+' · pencere '+d.window.join(' → ')+' · kaynak: GEOFON/EarthScope/Kandilli FDSN'}
+  else info.textContent='Tarihsel kayıt yok.'}
+ catch(e){$('#histInfo').textContent='Tarihsel sicil alınamadı: '+e}}
+$('#tabReplay').addEventListener('click',loadHistorical,{once:true});
+$('#histGo').onclick=async()=>{
+ const r0=await fetch('/api/historical/events');const d=await r0.json();
+ const nslcs=(d.records||[]).map(x=>x.nslc);
+ if(!nslcs.length){$('#histInfo').textContent='Kayıt yok';return}
+ const body={nslcs,start_utc:d.window[0],end_utc:d.window[1],speed:+$('#histSpeed').value};
+ const r=await fetch('/api/historical/replay/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const s=await r.json();
+ if(s.detail){$('#histInfo').textContent='HATA: '+s.detail;return}
+ $('#histState').style.display='inline-block';
+ $('#histInfo').textContent='REPLAY başladı: '+s.nslcs.join(', ')+' · hız '+s.speed+'× · '+s.start_utc+' → '+s.end_utc;
+ histMulti={};document.querySelectorAll('#histWaves .comp').forEach(c=>c.remove());
+ if(histWS)histWS.close();
+ histWS=new WebSocket('ws://'+location.host+'/ws?mode=replay');
+ histWS.onmessage=e=>{const f=JSON.parse(e.data);
+  if(f.type==='replay_multi'){
+   for(const n in f.channels){const ch=f.channels[n];
+    const hb=histMulti[n]=histMulti[n]||{rate:ch.rate,data:[]};
+    hb.data.push(...ch.data);
+    if(hb.data.length>hb.rate*60)hb.data=hb.data.slice(-hb.rate*60)}
+   drawHistMulti(f);
+  }else if(f.type==='replay_end'){$('#histState').style.display='none';
+   $('#histInfo').textContent='Replay bitti: '+f.status+' · toplam '+f.total_samples+' örnek · boşluklar açık gösterildi'}};
+};
+function drawHistMulti(frame){
+ const pane=$('#histWaves');
+ for(const n in histMulti){
+  const hb=histMulti[n];
+  let cv=pane.querySelector(`canvas[data-n="${n}"]`);
+  if(!cv){const wrap=document.createElement('div');wrap.className='comp';
+   wrap.innerHTML=`<label>${n} · ${hb.rate} Hz · tarihsel kayıt</label>`;
+   cv=document.createElement('canvas');cv.width=1000;cv.height=44;cv.dataset.n=n;
+   wrap.appendChild(cv);pane.appendChild(wrap)}
+  const x=cv.getContext('2d');x.fillStyle='#0a1622';x.fillRect(0,0,cv.width,cv.height);
+  const dd=hb.data;if(dd.length<2)continue;
+  let lo=Math.min(...dd),hi=Math.max(...dd);if(hi-lo<1e-30){lo-=1;hi+=1}
+  x.strokeStyle='#c792ea';x.beginPath();
+  for(let i=0;i<cv.width;i++){const k=Math.floor(i/cv.width*dd.length);const v=dd[k];
+   const y=cv.height/2-(v-(lo+hi)/2)/(hi-lo)*cv.height*0.9;
+   i?x.lineTo(i,y):x.moveTo(i,y)}
+  x.stroke();
+  x.fillStyle='#8fa7bd';x.font='10px system-ui';
+  x.fillText(new Date(frame.replay_epoch*1000).toISOString().slice(11,19)+' UTC',4,11);
+ }
+}
+$('#histStop').onclick=()=>{fetch('/api/historical/replay/stop',{method:'POST'});if(histWS)histWS.close();$('#histState').style.display='none'};
+function connect(){let w=new WebSocket('ws://'+location.host+'/ws');
+ w.onmessage=e=>{try{render(JSON.parse(e.data))}catch(err){}};
+ w.onclose=()=>{const el=document.querySelector("#connBadge");if(el){el.textContent="BAĞLANTI YOK";el.className="badge DISCONNECTED"}setTimeout(connect,2000)}}
+connect();
+</script></html>

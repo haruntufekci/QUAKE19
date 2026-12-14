@@ -1,0 +1,38 @@
+name: CI (Offline Verification & OSS Hygiene)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  offline-tests:
+    runs-on: windows-latest
+    env:
+      QUAKE19_OFFLINE: "1"
+      QUAKE19_ENABLE_WEATHER: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Verify OSS required files & zero disallowed binaries
+        shell: pwsh
+        run: |
+          foreach ($f in @("LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md", "DATA_SOURCES.md", "CITATION.cff", "README.md")) {
+            if (-not (Test-Path $f)) { throw "Missing required OSS file: $f" }
+          }
+          $bad = Get-ChildItem -Recurse -File -Include *.mseed,*.sqlite,*.db,*.docx | Where-Object { $_.FullName -notmatch '\\data\\demo\\' }
+          if ($bad) { throw "Disallowed runtime/third-party files tracked in repo: $($bad.FullName -join ', ')" }
+
+      - name: Run offline pytest suite
+        run: python -m pytest

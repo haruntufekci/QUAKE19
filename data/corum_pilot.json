@@ -1,0 +1,348 @@
+{
+ "center": {
+  "lat": 40.54596,
+  "lon": 34.93675,
+  "name": "Çorum merkez referansı"
+ },
+ "ko_candidates": [
+  {
+   "nslc_base": "KO.OSMA",
+   "lat": 40.9939,
+   "lon": 34.7605,
+   "distance_km": 52.0,
+   "site": "Osmancik, Corum, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_VERIFIED",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2023-12-30T00:00:00"
+  },
+  {
+   "nslc_base": "KO.CORM",
+   "lat": 40.1785,
+   "lon": 34.6302,
+   "distance_km": 48.4,
+   "site": "Sungurlu, Corum, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_VERIFIED",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2004-12-15T00:00:00"
+  },
+  {
+   "nslc_base": "KO.TOS",
+   "lat": 41.0362,
+   "lon": 34.0226,
+   "distance_km": 94.6,
+   "site": "Tosya, Kastamonu, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HNE",
+    "HNN",
+    "HNZ"
+   ],
+   "epoch_start": "2002-02-27T00:00:00"
+  },
+  {
+   "nslc_base": "KO.KMON",
+   "lat": 41.3738,
+   "lon": 33.7839,
+   "distance_km": 134.2,
+   "site": "Kastamonu, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HNE",
+    "HNN",
+    "HNZ"
+   ],
+   "epoch_start": "2013-09-25T00:00:00"
+  },
+  {
+   "nslc_base": "KO.CAYL",
+   "lat": 40.3745,
+   "lon": 36.159,
+   "distance_km": 105.1,
+   "site": "Cayli, Turhal, Tokat, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2023-07-13T00:00:00"
+  },
+  {
+   "nslc_base": "KO.TOKT",
+   "lat": 40.3173,
+   "lon": 36.5443,
+   "distance_km": 138.3,
+   "site": "Tokat, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2000-07-06T00:00:00"
+  },
+  {
+   "nslc_base": "KO.YOZ",
+   "lat": 39.6376,
+   "lon": 35.3152,
+   "distance_km": 106.1,
+   "site": "Sorgun, Yozgat, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2002-10-11T00:00:00"
+  },
+  {
+   "nslc_base": "KO.CANT",
+   "lat": 40.6062,
+   "lon": 33.6193,
+   "distance_km": 111.6,
+   "site": "Cankiri, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2000-02-10T00:00:00"
+  },
+  {
+   "nslc_base": "KO.YALI",
+   "lat": 40.7676,
+   "lon": 32.9822,
+   "distance_km": 167.2,
+   "site": "Yaliozu, Cerkes, Cankiri, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2019-12-20T00:00:00"
+  },
+  {
+   "nslc_base": "KO.AFSR",
+   "lat": 39.4468,
+   "lon": 33.0707,
+   "distance_km": 199.7,
+   "site": "Afsar, Bala, Ankara, Turkiye",
+   "metadata_status": "METADATA_VERIFIED",
+   "live_status": "NO_SEEDLINK_KO",
+   "archive_status": "DATASELECT_AVAILABLE",
+   "channels": [
+    "HHE",
+    "HHN",
+    "HHZ"
+   ],
+   "epoch_start": "2008-09-05T00:00:00"
+  }
+ ],
+ "afad_historical": [
+  {
+   "name": "Kargı ivmeölçer",
+   "lat": 41.13945,
+   "lon": 34.48578,
+   "type": "ivmeolcer",
+   "distance_km": 76.3,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Osmancık ivmeölçer",
+   "lat": 40.97625,
+   "lon": 34.80015,
+   "type": "ivmeolcer",
+   "distance_km": 49.3,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Çorum Merkez ivmeölçer",
+   "lat": 40.54596,
+   "lon": 34.93675,
+   "type": "ivmeolcer",
+   "distance_km": 0.0,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Mecitözü ivmeölçer",
+   "lat": 40.52108,
+   "lon": 35.29976,
+   "type": "ivmeolcer",
+   "distance_km": 30.8,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Alaca ivmeölçer",
+   "lat": 40.17446,
+   "lon": 34.8577,
+   "type": "ivmeolcer",
+   "distance_km": 41.9,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Sungurlu ivmeölçer",
+   "lat": 40.15701,
+   "lon": 34.38245,
+   "type": "ivmeolcer",
+   "distance_km": 63.8,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "İskilip ivmeölçer",
+   "lat": 40.7253,
+   "lon": 34.46747,
+   "type": "ivmeolcer",
+   "distance_km": 44.4,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Ortaköy ivmeölçer",
+   "lat": 40.27218,
+   "lon": 35.25307,
+   "type": "ivmeolcer",
+   "distance_km": 40.6,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Boğazkale ivmeölçer",
+   "lat": 40.02277,
+   "lon": 34.60089,
+   "type": "ivmeolcer",
+   "distance_km": 64.8,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Akpınar zayıf yer hareketi",
+   "lat": 40.2548,
+   "lon": 34.986,
+   "type": "zayif_yer_hareketi",
+   "distance_km": 32.7,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Ayaz zayıf yer hareketi",
+   "lat": 40.6478,
+   "lon": 34.7914,
+   "type": "zayif_yer_hareketi",
+   "distance_km": 16.7,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Kargı zayıf yer hareketi",
+   "lat": 41.1384,
+   "lon": 34.4782,
+   "type": "zayif_yer_hareketi",
+   "distance_km": 76.5,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  },
+  {
+   "name": "Tatlısu zayıf yer hareketi",
+   "lat": 40.189,
+   "lon": 34.2462,
+   "type": "zayif_yer_hareketi",
+   "distance_km": 70.6,
+   "status": "HISTORICAL_UNVERIFIED",
+   "note": "AFAD erisimi dogrulanmadi; canli sayilmaz"
+  }
+ ],
+ "note": "Corum'da canli SeedLink verisi YOK (KO ArcLink-only; GE canli agi uzak). KO FDSN dataselect arsivi CORM ve OSMA icin gercek veri ile dogrulandi (evidence/ko_dataselect_*.mseed). AFAD adaylari tarihsel koordinattir, canli degildir. Uzak istasyon sinyalleri Corum'daki yer hareketi olarak sunulmaz.",
+ "ko_within_100km": [
+  {
+   "station": "CORM",
+   "distance_km": 48.4
+  },
+  {
+   "station": "OSMA",
+   "distance_km": 52.0
+  },
+  {
+   "station": "GULF",
+   "distance_km": 89.6
+  },
+  {
+   "station": "TOS",
+   "distance_km": 94.6
+  }
+ ],
+ "leave_one_out_top5": [
+  {
+   "lat": 39.2101,
+   "lon": 34.868,
+   "gap1_delta": 9.6,
+   "gap2_delta": 4.4,
+   "n100": 4
+  },
+  {
+   "lat": 41.6497,
+   "lon": 35.2578,
+   "gap1_delta": 5.8,
+   "gap2_delta": 0.0,
+   "n100": 4
+  },
+  {
+   "lat": 41.0807,
+   "lon": 36.0463,
+   "gap1_delta": 4.4,
+   "gap2_delta": 0.0,
+   "n100": 4
+  },
+  {
+   "lat": 38.8521,
+   "lon": 35.8472,
+   "gap1_delta": 1.2,
+   "gap2_delta": 4.4,
+   "n100": 4
+  },
+  {
+   "lat": 39.6942,
+   "lon": 37.5388,
+   "gap1_delta": 0.0,
+   "gap2_delta": 1.1,
+   "n100": 4
+  }
+ ],
+ "baseline_gap": {
+  "primary": 48.1,
+  "secondary": 43.6
+ }
+}

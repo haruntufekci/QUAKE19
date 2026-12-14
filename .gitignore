@@ -1,0 +1,38 @@
+# Python environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime seismic data, databases, and logs (never commit third-party waveforms or local state)
+data/SDS/
+data/historical/
+data/metadata/
+data/demo/
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+logs/
+evidence/
+*.mseed
+*.miniseed
+*.sqlite
+*.db
+*.log
+
+# Secrets, local env, and non-source documents
+.env
+.env.*
+*.pem
+*.key
+*.docx
+.DS_Store
+Thumbs.db
