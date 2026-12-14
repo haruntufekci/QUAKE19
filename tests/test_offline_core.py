@@ -56,11 +56,13 @@ def test_quality_flags_signal_anomalies():
 
 
 def test_ringbuffer_and_latency_meter():
+    import time
+    now = time.time()
     rb = ChannelBuffer(max_seconds=60.0, max_points=5000)
-    rb.append(1000.0, 1010.0, np.ones(200), 20.0)
-    rb.append(1010.0, 1020.0, np.ones(200) * 2.0, 20.0)
+    rb.append(now - 20.0, now - 10.0, np.ones(200), 20.0)
+    rb.append(now - 10.0, now, np.ones(200) * 2.0, 20.0)
     assert rb.total_points == 400
-    assert rb.last_end == 1020.0
+    assert rb.last_end == pytest.approx(now, abs=1e-6)
     assert 0.30 <= rb.coverage(60.0) <= 0.36
 
     lm = LatencyMeter(max_samples=100)
