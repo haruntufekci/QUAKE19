@@ -60,7 +60,7 @@ def test_ringbuffer_and_latency_meter():
     rb.append(1000.0, 1010.0, np.ones(200), 20.0)
     rb.append(1010.0, 1020.0, np.ones(200) * 2.0, 20.0)
     assert rb.total_points == 400
-    assert rb.last_end() == 1020.0
+    assert rb.last_end == 1020.0
     assert 0.30 <= rb.coverage(60.0) <= 0.36
 
     lm = LatencyMeter(max_samples=100)
